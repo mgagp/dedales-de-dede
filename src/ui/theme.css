@@ -1,0 +1,23 @@
+/* Thème centralisé, repris de design/maquette-v1.html. Toute l'ambiance se règle ici. */
+:root {
+  --ink: #12082b;
+  --page: #0d0521;
+  --deep: #2a1356;
+  --glow: #6a35dc;
+  --panel: #3b1d7a;
+  --panel-hi: #4d2a99;
+  --track: #1a0b3b;
+  --cream: #fff8e7;
+  --soft: #d8cdf5;
+  /* Une couleur = un seul sens */
+  --coral: #ff6b6b;   /* première flèche  */
+  --turq: #22d3c5;    /* deuxième flèche  */
+  --sun: #ffd23f;     /* Dédé à l'endroit, aire positive */
+  --lav: #b99cff;     /* Dédé à l'envers, aire négative  */
+  --live: #3dff8b;    /* réussite */
+  --display: "Lilita One", system-ui, sans-serif;
+  --text: "Nunito", system-ui, sans-serif;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --stage-h: min(47dvh, calc(100vw + 64px));
+  --line: #7554c4;    /* contour des pistes vides */
+}

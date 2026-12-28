@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import type { Matrix } from "../../src/engine/matrix";
+import { INITIAL, reduce, shown, snap, type State } from "../../src/engine/state";
+import { isSolved, STEPS, type StepId } from "../../src/engine/steps";
+
+const at = (id: StepId): State => {
+  const index = STEPS.findIndex((s) => s.id === id);
+  return reduce(reduce(INITIAL, { type: "open", index }), { type: "glide", matrix: STEPS[index]!.start });
+};
+const place = (s: State, matrix: Matrix) => reduce(s, { type: "move", change: matrix });
+const settle = (s: State) => reduce(s, { type: "settle" });
+
+describe("défis", () => {
+  it.each<[StepId, Matrix]>([
+    ["machine", { a: 2, b: -1, c: 1, d: 2 }],
+    ["area", { a: 3, b: 0, c: 0, d: 2 }],
+    ["shear", { a: 3, b: 1, c: 0, d: 2 }],
+    ["zero", { a: 2, b: 4, c: 1, d: 2 }],
+    ["flip", { a: 2, b: 0.5, c: 0, d: -1 }],
+  ])("R-05 : %s se réussit au relâchement, pas avant", (id, solution) => {
+    const moved = place(at(id), solution);
+    expect(moved.solved).toBe(false);
+    expect(settle(moved).solved).toBe(true);
+  });
+
+  it("R-05 : aucune étape n'est réussie dès son ouverture", () => {
+    for (const step of STEPS) {
+      expect(isSolved(step, step.start)).toBe(false);
+      expect(settle(at(step.id)).solved).toBe(false);
+    }
+  });
+
+  it.each<[StepId, Matrix, string | null]>([
+    ["machine", { a: 2, b: 0, c: 1, d: 1 }, "coralDone"],
+    ["machine", { a: 1, b: -1, c: 0, d: 2 }, "turquoiseDone"],
+    ["machine", { a: 1, b: 0, c: 1, d: 1 }, null],
+    ["area", { a: 2, b: 0, c: 0, d: 2 }, "areaLow"],
+    ["area", { a: 4, b: 0, c: 0, d: 2 }, "areaHigh"],
+    ["area", { a: 0, b: 2, c: 3, d: 0 }, "flippedEarly"],
+    ["area", { a: 1, b: 1, c: 1, d: 1 }, "areaZero"],
+    ["shear", { a: 2, b: 0, c: 0, d: 3 }, "stillSquare"],
+    ["shear", { a: 2, b: 1, c: 0, d: 2 }, "areaLost"],
+    ["zero", { a: 0, b: 1, c: 0, d: 2 }, "arrowGone"],
+    ["zero", { a: 1, b: 0, c: 0, d: 1 }, "almostFlat"],
+    ["flip", { a: 1, b: 1, c: 1, d: 1 }, "onZero"],
+    ["flip", { a: 1, b: 0, c: 0, d: 1 }, "stillFront"],
+    ["flip", { a: 0, b: 1, c: 1, d: 0 }, "nowBack"],
+  ])("R-04 : %s explique ce qu'il manque (%o)", (id, matrix, hint) => {
+    const step = STEPS.find((s) => s.id === id)!;
+    expect(isSolved(step, matrix)).toBe(false);
+    expect(step.hint(matrix)).toBe(hint);
+  });
+
+  it("R-11 : chaque partie du défi se coche à part", () => {
+    const ticks = (id: StepId, m: Matrix) => STEPS.find((s) => s.id === id)!.tasks.map((t) => t.isDone(m));
+    expect(ticks("machine", { a: 2, b: 0, c: 1, d: 1 })).toEqual([true, false]);
+    expect(ticks("shear", { a: 3, b: 0, c: 0, d: 2 })).toEqual([true, false]);
+    expect(ticks("zero", { a: 0, b: 1, c: 0, d: 2 })).toEqual([true, false]);
+    expect(ticks("flip", { a: 1, b: 1, c: 1, d: 1 })).toEqual([false, false]);
+    expect(ticks("flip", { a: 0, b: 1, c: 1, d: 0 })).toEqual([true, false]);
+  });
+
+  it("R-12 : l'accueil garde l'étape en cours", () => {
+    const s = place(at("zero"), { a: 1, b: 0, c: 0, d: 1 });
+    expect(reduce(reduce(s, { type: "home" }), { type: "resume" })).toEqual(s);
+  });
+
+  it("R-05 : le curseur « Avant » ne valide rien", () => {
+    const before = reduce(place(at("area"), { a: 3, b: 0, c: 0, d: 2 }), { type: "scrub", time: 0.4 });
+    expect(settle(before).solved).toBe(false);
+    expect(shown(before).a).toBeCloseTo(1.8);
+  });
+
+  it("R-04 : les étoiles A et B suivent la matrice, même si on continue de jouer", () => {
+    const solved = settle(place(at("zero"), { a: 2, b: 4, c: 1, d: 2 }));
+    expect(solved.twins).not.toBeNull();
+    const moved = place(solved, { a: 2, b: 0, c: 1, d: 2 });
+    expect(moved.twins).toBeNull();
+    expect(moved.solved).toBe(true);
+    expect(settle(place(moved, { a: 1, b: 3, c: 1, d: 3 })).twins).not.toBeNull();
+  });
+
+  it("R-01 : les flèches se posent sur les demis et restent dans le plan", () => {
+    expect([snap(1.3), snap(9), snap(-9)]).toEqual([1.5, 4, -4]);
+    expect(Object.is(snap(-0.1), 0)).toBe(true);
+  });
+
+  it("R-02 : un clic pendant le glissement d'arrivée compte pour un pas entier", () => {
+    const arriving = reduce(at("flip"), { type: "glide", matrix: { a: 1.4, b: -0.3, c: 0.6, d: 1.9 } });
+    const nudged = reduce(arriving, { type: "nudge", steps: { d: -1 } });
+    expect(nudged.matrix).toEqual({ a: 2, b: 0.5, c: 0, d: 1 });
+    expect(reduce(nudged, { type: "glide", matrix: arriving.matrix })).toBe(nudged);
+  });
+
+  it("R-06 : « Passer » mène de la première étape à la fin", () => {
+    let s = at("machine");
+    for (let i = 0; i < STEPS.length; i++) s = reduce(s, { type: "next" });
+    expect(s.screen).toBe("end");
+  });
+});

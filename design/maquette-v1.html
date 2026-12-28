@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dédé et le nombre caché (maquette v1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* Thème : même famille que Whack-a-Mute, avec une ambiance de portail. */
+:root {
+  --ink: #12082b;
+  --page: #0d0521;
+  --deep: #2a1356;
+  --glow: #6a35dc;
+  --panel: #3b1d7a;
+  --panel-hi: #4d2a99;
+  --track: #1a0b3b;
+  --cream: #fff8e7;
+  --soft: #d8cdf5;
+  /* Une couleur = un seul sens */
+  --coral: #ff6b6b;   /* première flèche  */
+  --turq: #22d3c5;    /* deuxième flèche  */
+  --sun: #ffd23f;     /* Dédé à l'endroit, aire positive */
+  --lav: #b99cff;     /* Dédé à l'envers, aire négative  */
+  --live: #3dff8b;    /* réussite */
+  --display: "Lilita One", system-ui, sans-serif;
+  --text: "Nunito", system-ui, sans-serif;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --stage-h: min(50dvh, calc(100vw + 46px));
+  --line: #7554c4;    /* contour des pistes vides */
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--page); color-scheme: dark; }
+body {
+  font: 600 17px/1.45 var(--text); color: var(--cream); min-height: 100dvh;
+  background: radial-gradient(circle at 50% 30%, var(--deep), var(--page) 75%) fixed;
+  overflow-x: hidden;
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--cream); outline-offset: 3px; }
+[hidden] { display: none !important; }
+h1, h2, .big, .btn, .stamp { font-family: var(--display); font-weight: 400; line-height: 1.05; }
+
+.btn {
+  background: var(--sun); color: var(--ink); font-size: 1.3rem; padding: .7em 1.3em;
+  border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink);
+  transition: transform .15s var(--spring), box-shadow .15s;
+}
+.btn:hover { transform: translateY(-2px) rotate(-.6deg); box-shadow: 0 8px 0 var(--ink); }
+.btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+.link { background: none; color: var(--soft); text-decoration: underline; padding: 10px; min-height: 44px; }
+
+/* ---------- Accueil et fin ---------- */
+.screen { min-height: 100dvh; display: grid; place-content: center; justify-items: center; text-align: center; gap: 22px; padding: 32px 20px; max-width: 860px; margin: auto; }
+.title { font-size: clamp(3rem, 13vw, 7rem); color: var(--sun); rotate: -3deg;
+  -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; text-shadow: .06em .08em 0 var(--coral); }
+.title small { display: block; font-size: .42em; color: var(--cream); text-shadow: .06em .08em 0 var(--turq); }
+.lead { font-size: 1.25rem; max-width: 32ch; }
+.portal { position: relative; width: min(46vw, 230px); aspect-ratio: 1; display: grid; place-items: center; }
+.portal i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--coral), var(--sun), var(--turq), var(--lav), var(--coral)); animation: spin 14s linear infinite; }
+.portal i::after { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: radial-gradient(circle, var(--glow), var(--ink) 72%); }
+.portal svg { position: relative; width: 52%; overflow: visible; animation: float 3.6s ease-in-out infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes float { 50% { translate: 0 -8px; rotate: 5deg; } }
+
+.reveal { font-size: clamp(2.6rem, 11vw, 6rem); color: var(--sun); -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; text-shadow: .05em .07em 0 var(--coral); animation: pop .7s var(--spring) both; }
+.recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; width: 100%; }
+.recap li, .next li { list-style: none; border: 4px solid var(--ink); border-radius: 18px; padding: 16px; text-align: left; }
+.recap li { background: var(--cream); color: var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.recap ul, .next { padding: 0; }
+.recap b { display: block; font: 400 1.35rem var(--display); }
+.next { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; width: 100%; }
+.next li { background: var(--panel); }
+.next b { display: block; font: 400 1.15rem var(--display); color: var(--sun); }
+.next span { font-size: .95rem; color: var(--soft); }
+
+/* ---------- Jeu ---------- */
+#game { min-height: 100dvh; display: grid; grid-template-rows: auto var(--stage-h) 1fr; }
+.bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; }
+.dots { display: flex; gap: 8px; flex: 1; }
+.dots i { width: 26px; height: 12px; border-radius: 9px; background: var(--track); border: 2px solid var(--line); }
+.dots i.on { background: var(--sun); } .dots i.done { background: var(--live); }
+
+.stage { position: sticky; top: 0; z-index: 2; overflow: hidden; border-block: 4px solid var(--ink); background:
+  radial-gradient(circle at 50% 50%, #6a35dcaa, transparent 58%),
+  radial-gradient(#ffffff12 1.4px, transparent 1.6px) 0 0 / 18px 18px, var(--deep); }
+.stage > svg { position: absolute; inset: 0; width: 100%; height: calc(100% - 46px); overflow: visible; }
+.ns { vector-effect: non-scaling-stroke; }
+.ring { fill: none; stroke: #b99cff55; stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; animation: spin 90s linear infinite; }
+.axes { stroke: #ffffff30; stroke-width: 2; }
+.ghost { stroke: #ffffff14; stroke-width: 1; }
+.grid { stroke: #a98bff; stroke-width: 1.5; opacity: .55; fill: none; }
+.unit { fill: none; stroke: var(--cream); stroke-width: 2.5; stroke-dasharray: 6 6; opacity: .75; }
+.body { stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; transition: fill .18s; }
+.handle { cursor: grab; touch-action: none; outline: none; }
+.handle:active { cursor: grabbing; }
+.handle .knob { stroke: var(--ink); stroke-width: 4; }
+.handle:focus-visible .knob { stroke: #fff; stroke-width: 6; }
+.handle .halo { fill: none; stroke: #fff; stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.inviting .handle .halo { animation: ping 1.6s ease-out infinite; }
+@keyframes ping { from { opacity: .9; transform: scale(.7); } to { opacity: 0; transform: scale(1.7); } }
+.target { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; animation: twinkle 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes twinkle { 50% { transform: scale(1.2) rotate(9deg); } }
+
+.meter { position: absolute; top: 10px; left: 10px; background: var(--ink); border-radius: 16px; padding: 6px 14px 8px; pointer-events: none; }
+.meter span { font-size: .85rem; font-weight: 800; color: var(--soft); }
+.meter .big { font-size: 2.3rem; color: var(--sun); display: block; }
+.meter.neg .big { color: var(--lav); }
+.stamp { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; white-space: nowrap; font-size: min(14vw, 7.5rem); color: var(--live); -webkit-text-stroke: .11em var(--ink); paint-order: stroke fill; opacity: 0; }
+.stamp.go { animation: stamp 2.4s var(--spring) both; }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-22deg); } 14%, 84% { opacity: 1; transform: scale(1) rotate(-7deg); } 100% { opacity: 0; transform: scale(1.05) rotate(-7deg); } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } }
+.bit { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; border: 3px solid var(--ink); border-radius: 4px; pointer-events: none; }
+
+.side { padding: 14px 16px 28px; display: grid; gap: 14px; align-content: start; width: 100%; max-width: 560px; margin-inline: auto; }
+.side h2 { font-size: 1.7rem; color: var(--sun); outline: none; }
+.goal { font-weight: 800; }
+.card { background: var(--cream); color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; padding: 12px 16px; box-shadow: 5px 5px 0 var(--ink); }
+.card.win { animation: pop .4s var(--spring); border-color: var(--ink); background: #d9ffe6; }
+.card .btn { margin-top: 12px; width: 100%; }
+.c1 { color: var(--coral); } .c2 { color: var(--turq); }
+
+.tiles { display: flex; flex-wrap: wrap; gap: 5px; min-height: 26px; align-items: center; }
+.tiles i { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--line); background: linear-gradient(to right, var(--fill) var(--p), var(--track) var(--p)); }
+
+.matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 2px 14px; position: relative; }
+.matrix::before, .matrix::after { content: ""; position: absolute; top: 26px; bottom: 0; width: 10px; border: 4px solid var(--cream); }
+.matrix::before { left: 0; border-right: 0; border-radius: 8px 0 0 8px; }
+.matrix::after { right: 0; border-left: 0; border-radius: 0 8px 8px 0; }
+.matrix b { text-align: center; font-size: .9rem; font-weight: 900; }
+.cell { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; background: var(--track); border-radius: 14px; overflow: hidden; }
+.cell button { height: 44px; background: var(--panel-hi); font: 400 1.5rem var(--display); }
+.cell button:hover { background: var(--glow); }
+.cell output { text-align: center; font: 400 1.5rem var(--display); }
+
+.morph { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; width: min(94%, 460px); height: 42px; padding: 0 16px; background: var(--ink); border-radius: 21px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-weight: 800; font-size: .95rem; }
+input[type=range] { appearance: none; width: 100%; height: 44px; background: none; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 9px; background: var(--track); border: 2px solid var(--line); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 9px; background: var(--track); border: 2px solid var(--line); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; margin-top: -13px; border-radius: 50%; background: var(--cream); border: 4px solid var(--ink); }
+input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--cream); border: 4px solid var(--ink); }
+
+@media (min-width: 900px) {
+  #game { grid-template: auto 1fr / 1fr 430px; height: 100dvh; }
+  .bar { grid-column: 1 / -1; padding: 10px 20px; }
+  .stage { position: relative; border: 4px solid var(--ink); border-radius: 0 26px 0 0; border-left: 0; border-bottom: 0; }
+  .side { padding: 22px 24px; overflow-y: auto; gap: 18px; }
+  .side h2 { font-size: 2.3rem; }
+  .stamp { font-size: min(calc((100vw - 430px) / 6.8), 8rem); }
+  .meter { top: 18px; left: 18px; } .meter .big { font-size: 3.2rem; }
+}
+/* Mode calme : suit le réglage du système, et le bouton « Animations » le change. */
+.calm *, .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+.calm .stamp.go { animation: hold 2.4s steps(1) both !important; }
+@keyframes hold { 0% { opacity: 1; transform: rotate(-7deg); } 100% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<main id="home" class="screen">
+  <div class="portal"><i></i>
+    <svg viewBox="0 0 1 1" aria-hidden="true"><g id="homeDede"></g></svg>
+  </div>
+  <h1 class="title">Dédé <small>et le nombre caché</small></h1>
+  <p class="lead">Un petit carré. Deux flèches. Et un nombre secret qui sait tout ce qui va lui arriver.</p>
+  <button class="btn" id="start">Entrer dans le portail</button>
+  <button class="link motion"></button>
+  <p style="color:var(--soft)">Quatre scènes à toucher. Aucun souvenir de maths requis.</p>
+</main>
+
+<main id="game" hidden>
+  <header class="bar">
+    <div class="dots" id="dots" role="img"></div>
+    <button class="link" id="reset">Recommencer</button>
+    <button class="link" id="skip">Passer</button>
+  </header>
+
+  <section class="stage" id="stage" aria-label="Le plan à déformer">
+    <svg id="svg" viewBox="-5 -5 10 10">
+      <circle class="ring ns" r="4.55"/>
+      <path class="ghost ns" id="ghost"/>
+      <path class="grid ns" id="grid"/>
+      <path class="axes ns" d="M-40 0H40M0-40V40"/>
+      <path class="body ns" id="body"/>
+      <g id="face"></g>
+      <path class="unit ns" id="unit" d="M0 0H1V-1H0Z"/>
+      <g id="squash"></g>
+      <g id="targets"></g>
+      <g id="pair"></g>
+      <g id="arrows"></g>
+    </svg>
+    <div class="meter" id="meter"><span id="meterLabel"></span><strong class="big" id="meterValue"></strong></div>
+    <label class="morph"><span>Avant</span><input type="range" id="morph" min="0" max="1" step="0.01" value="1" aria-label="Avant et après la transformation"><span>Après</span></label>
+    <div class="stamp" id="stamp" aria-hidden="true"></div>
+  </section>
+
+  <section class="side">
+    <h2 id="sceneTitle" tabindex="-1"></h2>
+    <p id="intro"></p>
+    <div class="card" id="card" aria-live="polite"></div>
+    <div class="tiles" id="tiles" role="img"></div>
+    <div class="matrix" id="matrix" role="group" aria-label="La matrice : quatre nombres"></div>
+  </section>
+</main>
+
+<main id="end" class="screen" hidden>
+  <p class="lead">Le nombre caché a un nom :</p>
+  <h1 class="reveal" id="endTitle" tabindex="-1">le déterminant</h1>
+  <ul class="recap" style="padding:0">
+    <li><b>Sa taille</b>dit par combien les aires sont multipliées.</li>
+    <li><b>Zéro</b>dit que tout est écrasé, sans retour possible.</li>
+    <li><b>Son signe</b>dit si le plan a été retourné comme une crêpe.</li>
+  </ul>
+  <p class="lead" style="max-width:46ch">En 3D, il mesure des volumes. Au-delà, on ne peut plus dessiner, mais l'idée tient toujours.</p>
+  <h2>À venir</h2>
+  <ul class="next">
+    <li><b>La formule</b><span>Construire a·d − b·c avec tes propres chiffres.</span></li>
+    <li><b>Le bac à sable</b><span>Tout déformer, sans consigne.</span></li>
+    <li><b>Le cube</b><span>Le même secret, en trois dimensions.</span></li>
+    <li><b>La clé secrète</b><span>Brouiller un message avec une matrice, puis le retrouver.</span></li>
+  </ul>
+  <button class="btn" id="again">Rejouer</button>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const LIMIT = 4, STEP = 0.5;
+let calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setCalm(v) {
+  calm = v; document.documentElement.classList.toggle("calm", v);
+  for (const b of document.querySelectorAll(".motion")) b.textContent = v ? "Animations : non" : "Animations : oui";
+}
+
+/* ---------- Calcul ---------- */
+const det = (m) => m.a * m.d - m.b * m.c;               // colonnes : (a, c) et (b, d)
+const near = (x, y) => Math.abs(x - y) < 1e-6;
+const clamp = (x) => Math.max(-LIMIT, Math.min(LIMIT, x));
+const snap = (x) => clamp(Math.round(x / STEP) * STEP);
+const mix = (m, t) => ({ a: 1 + (m.a - 1) * t, b: m.b * t, c: m.c * t, d: 1 + (m.d - 1) * t });
+const fmt = (x) => { const r = Math.round(x * 100) / 100; return (r < 0 ? "−" : "") + String(Math.abs(r)).replace(".", ","); };
+const len1 = (m) => Math.hypot(m.a, m.c), len2 = (m) => Math.hypot(m.b, m.d);
+const square = (m) => near(m.a * m.b + m.c * m.d, 0);
+
+const FLIPPED = "Oups, Dédé s'est retourné ! Ce mystère vient plus tard. Ramène-le à l'endroit.";
+const C1 = '<b class="k1">flèche corail</b>', C2 = '<b class="k2">flèche turquoise</b>';
+
+/* ---------- Scènes : textes et défis, séparés du moteur ---------- */
+const STEPS = [
+  {
+    scene: 0, title: "La machine", start: { a: 1, b: 0, c: 0, d: 1 }, targets: [[2, 1, "coral"], [-1, 2, "turq"]],
+    intro: "Voici Dédé, un carré tout simple. Attrape le bout d'une flèche et tire : tout le plan suit.",
+    goal: "Amène chaque flèche sur l'étoile de sa couleur.",
+    check: (m) => m.a === 2 && m.c === 1 && m.b === -1 && m.d === 2,
+    hint: (m) => (m.a === 2 && m.c === 1) ? "La corail y est. À la turquoise !" : (m.b === -1 && m.d === 2) ? "La turquoise y est. À la corail !" : "",
+    stamp: "ZOUM !",
+    win: "Quatre nombres ont suffi. Ce petit tableau s'appelle une <b>matrice</b> : chaque colonne dit où arrive une flèche, et tout le reste suit.",
+  },
+  {
+    scene: 1, title: "L'aire", meter: "Aire", start: { a: 1, b: 0, c: 0, d: 1 },
+    intro: "Au départ, Dédé couvre exactement un carreau. Fais-le grandir et compte les carreaux qu'il couvre.",
+    goal: "Donne à Dédé une aire de 6.",
+    check: (m) => near(det(m), 6),
+    hint: (m) => det(m) < 0 ? FLIPPED : near(det(m), 0) ? "Aire 0 : Dédé est tout plat !" : det(m) < 6 ? `Aire ${fmt(det(m))}. Plus grand !` : `Aire ${fmt(det(m))}. Un peu moins !`,
+    stamp: "MIAM !",
+    win: "Six fois plus grand. Et c'est vrai pour <b>n'importe quel dessin</b> sur ce plan : toutes les aires sont multipliées par 6.",
+  },
+  {
+    scene: 1, title: "L'aire, penchée", meter: "Aire", start: { a: 3, b: 0, c: 0, d: 2 },
+    intro: "Encore 6, mais cette fois en penchant Dédé. Astuce : fais glisser la flèche turquoise de côté.",
+    goal: "Garde une aire de 6, sans aucun angle droit.",
+    check: (m) => near(det(m), 6) && !square(m),
+    hint: (m) => det(m) < 0 ? FLIPPED : near(det(m), 6) ? "C'est bien 6, mais les coins sont droits. Penche-le !" : `Aire ${fmt(det(m))}. Il faut revenir à 6.`,
+    stamp: "ZWIP !",
+    win: "La forme change, l'aire ne bouge pas. Pousse une pile de cartes de travers : elle penche, mais il y a toujours autant de cartes.",
+  },
+  {
+    scene: 2, title: "Zéro", meter: "Aire", start: { a: 2, b: -1, c: 1, d: 2 },
+    intro: "Et si l'aire disparaissait complètement ?",
+    goal: "Écrase Dédé, en gardant deux vraies flèches.",
+    check: (m) => near(det(m), 0) && len1(m) > 0 && len2(m) > 0,
+    hint: (m) => near(det(m), 0) ? "Plat, oui, mais une flèche a disparu. Rends-lui une longueur !" : Math.abs(det(m)) <= 1.5 ? "Tout près ! Aligne les deux flèches." : "Que se passe-t-il quand les flèches pointent sur la même droite ?",
+    stamp: "SPLOUTCH !", pair: true,
+    win: "Tout le plan tient sur une ligne. Glisse le curseur vers <b>Avant</b> : les étoiles A et B étaient séparées, et les voilà confondues. Impossible de savoir qui venait d'où.<br><br>Une clé secrète comme ça brouillerait ton message pour toujours, même pour toi.",
+  },
+  {
+    scene: 3, title: "L'envers", meter: "Aire signée", signed: true, start: { a: 2, b: 0.5, c: 0, d: 1.5 },
+    intro: "On a écrasé Dédé. Mais que se passe-t-il si on continue, au-delà de zéro ?",
+    goal: "Traverse le zéro et atteins −2.",
+    check: (m) => near(det(m), -2),
+    hint: (m) => near(det(m), 0) ? "Pile à plat. Continue, traverse !" : det(m) > 0 ? `${fmt(det(m))} : encore à l'endroit. Fais passer une flèche de l'autre côté de l'autre.` : `${fmt(det(m))} : il est à l'envers ! Reste à viser −2.`,
+    stamp: "FLIP !",
+    win: "Regarde le <b>1</b> sur Dédé : on le lit comme dans un miroir. Le <b>moins</b> dit que le plan est retourné, et le <b>2</b>, que les aires sont doublées.",
+  },
+];
+
+/* ---------- Dessin de Dédé, dans son carré de 1 sur 1 (y vers le haut) ---------- */
+const FACE = `
+  <ellipse cx=".27" cy=".6" rx=".105" ry=".135" fill="#fff" stroke="#12082b" stroke-width=".035"/>
+  <ellipse cx=".57" cy=".6" rx=".105" ry=".135" fill="#fff" stroke="#12082b" stroke-width=".035"/>
+  <circle cx=".3" cy=".59" r=".052" fill="#12082b"/><circle cx=".6" cy=".59" r=".052" fill="#12082b"/>
+  <path d="M.27 .37Q.43 .21 .6 .37" fill="none" stroke="#12082b" stroke-width=".05" stroke-linecap="round"/>
+  <path d="M.77 .8L.88 .9V.56" fill="none" stroke="#12082b" stroke-width=".06" stroke-linecap="round" stroke-linejoin="round"/>`;
+$("face").innerHTML = FACE;
+$("homeDede").innerHTML = `<g transform="matrix(1 0 0 -1 0 1)"><rect width="1" height="1" rx=".08" fill="#ffd23f" stroke="#12082b" stroke-width=".06"/>${FACE}</g>`;
+
+/* ---------- État ---------- */
+let index = 0, step = STEPS[0], M = { ...step.start }, t = 1, won = false, touched = false, tween = 0, pair = null;
+const P = (m, u, v) => [m.a * u + m.b * v, -(m.c * u + m.d * v)];   // vers les coordonnées SVG
+const at = (p) => p[0].toFixed(3) + " " + p[1].toFixed(3);
+const star = (r) => Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? r * .48 : r, w = i * Math.PI / 5; return (Math.sin(w) * q).toFixed(3) + "," + (-Math.cos(w) * q).toFixed(3); }).join(" ");
+
+const lines = (m, n) => { let d = ""; for (let k = -n; k <= n; k++) d += `M${at(P(m, k, -n))}L${at(P(m, k, n))}M${at(P(m, -n, k))}L${at(P(m, n, k))}`; return d; };
+$("ghost").setAttribute("d", lines({ a: 1, b: 0, c: 0, d: 1 }, 14));
+
+/* Flèches */
+const ARROWS = [["a", "c", "var(--coral)", "Flèche corail"], ["b", "d", "var(--turq)", "Flèche turquoise"]];
+$("arrows").innerHTML = ARROWS.map(([, , color, name], i) => `
+  <path class="ns" id="shaftInk${i}" stroke="var(--ink)" stroke-width="13" stroke-linecap="round"/>
+  <path class="ns" id="shaft${i}" stroke="${color}" stroke-width="7" stroke-linecap="round"/>`).join("")
+  + ARROWS.map(([, , color, name], i) => `
+  <g class="handle" id="handle${i}" tabindex="0" role="application" aria-label="${name}. Utilise les touches fléchées pour la déplacer.">
+    <circle r=".8" fill="transparent"/><circle class="halo ns" r=".45"/>
+    <circle class="knob ns" r=".27" fill="${color}"/><path d="M0-.17L.11 .11L0 .04L-.11 .11Z" fill="var(--ink)" id="tip${i}"/>
+  </g>`).join("");
+
+/* Tableau */
+$("matrix").innerHTML = `<b class="c1">Flèche corail</b><b class="c2">Flèche turquoise</b>` +
+  [["a", "corail, horizontal"], ["b", "turquoise, horizontal"], ["c", "corail, vertical"], ["d", "turquoise, vertical"]].map(([k, name]) =>
+    `<div class="cell"><button data-k="${k}" data-s="-1" aria-label="Diminuer : ${name}">−</button><output id="v${k}" class="${"ac".includes(k) ? "c1" : "c2"}"></output><button data-k="${k}" data-s="1" aria-label="Augmenter : ${name}">+</button></div>`).join("");
+
+function render() {
+  const E = mix(M, t), D = det(E), flat = Math.abs(D) < 0.04, neg = D < 0 && !flat;
+  const color = neg ? "var(--lav)" : "var(--sun)";
+  $("grid").setAttribute("d", lines(E, 12));
+  const o = P(E, 0, 0), i = P(E, 1, 0), j = P(E, 0, 1), k = P(E, 1, 1);
+  $("body").setAttribute("d", `M${at(o)}L${at(i)}L${at(k)}L${at(j)}Z`);
+  $("body").style.fill = color;
+  $("face").style.display = flat ? "none" : "";
+  if (!flat) $("face").setAttribute("transform", `matrix(${E.a} ${-E.c} ${E.b} ${-E.d} 0 0)`);
+  const mid = [k[0] / 2, k[1] / 2];
+  $("squash").innerHTML = flat ? `<path class="ns" d="M${at(o)}L${at(i)}L${at(k)}L${at(j)}Z" fill="none" stroke="var(--ink)" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+    <path class="ns" d="M${at(o)}L${at(i)}L${at(k)}L${at(j)}Z" fill="none" stroke="var(--sun)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(${at(mid)})" stroke="var(--ink)" stroke-width=".09" stroke-linecap="round"><circle cx="-.28" cy="-.42" r=".25" fill="#fff"/><circle cx=".28" cy="-.42" r=".25" fill="#fff"/><path d="M-.38-.52L-.18-.32M-.18-.52L-.38-.32M.38-.52L.18-.32M.18-.52L.38-.32"/></g>` : "";
+  [i, j].forEach((p, n) => {
+    $("shaft" + n).setAttribute("d", `M0 0L${at(p)}`); $("shaftInk" + n).setAttribute("d", `M0 0L${at(p)}`);
+    $("handle" + n).setAttribute("transform", `translate(${at(p)})`);
+    $("tip" + n).setAttribute("transform", `rotate(${Math.atan2(p[0], -p[1]) * 180 / Math.PI})`);
+  });
+  $("pair").innerHTML = pair ? pair.map(([u, v, name], n) => { const p = P(E, u, v), dy = n ? .95 : -.6;
+    return `<g transform="translate(${at(p)})"><polygon points="${star(.34)}" fill="var(--cream)" stroke="var(--ink)" stroke-width=".07"/><text y="${dy}" text-anchor="middle" font-family="Lilita One" font-size=".62" fill="var(--cream)" stroke="var(--ink)" stroke-width=".16" paint-order="stroke">${name}</text></g>`; }).join("") : "";
+
+  for (const key of "abcd") $("v" + key).textContent = fmt(M[key]);
+  $("morph").value = t;
+  $("meter").hidden = $("tiles").hidden = !step.meter;
+  if (step.meter) {
+    $("meterLabel").textContent = step.meter;
+    $("meterValue").textContent = fmt(flat ? 0 : step.signed ? D : Math.abs(D));
+    $("meter").classList.toggle("neg", neg);
+    const A = flat ? 0 : Math.abs(D), total = Math.max(6, Math.min(12, Math.ceil(A - 1e-6)));
+    $("tiles").setAttribute("aria-label", `${fmt(A)} carreaux couverts`);
+    $("tiles").innerHTML = Array.from({ length: total }, (_, n) => `<i style="--fill:${color};--p:${Math.max(0, Math.min(1, A - n)) * 100}%"></i>`).join("") + (A > 12 ? `<b>+ ${fmt(A - 12)}</b>` : "");
+  }
+  $("stage").classList.toggle("inviting", !touched);
+}
+
+const paint = (s) => s.replace(/<b class="k1">/g, '<b style="color:#c42f2f">').replace(/<b class="k2">/g, '<b style="color:#08766d">');
+function talk() {
+  if (won) return;
+  const h = touched && t === 1 ? step.hint(M) : "";
+  $("card").innerHTML = `<p class="goal">${step.goal}</p>` + (h ? `<p>${h}</p>` : "");
+}
+/* La validation se fait au relâchement, jamais au passage. */
+function settle() {
+  if (won || t !== 1) return;
+  if (!step.check(M)) return talk();
+  won = true;
+  if (step.pair) {   // deux points que cette matrice confond
+    let u = M.b, v = -M.a; if (near(u, 0) && near(v, 0)) { u = M.d; v = -M.c; }
+    const n = Math.hypot(u, v) / 1.2; u /= n; v /= n; if (v < 0) { u = -u; v = -v; }   // A en haut, B en bas
+    // Placés juste après le bout de la plus longue flèche, pour rester bien visibles.
+    const L1 = len1(M), L2 = len2(M), L = Math.max(L1, L2), s = Math.min(L + 1.1, 4.4) / L;
+    const [x, y] = L1 >= L2 ? [s, 0] : [0, s];
+    pair = [[x + u, y + v, "A"], [x - u, y - v, "B"]];
+  }
+  $("targets").innerHTML = "";
+  $("card").className = "card win";
+  $("card").innerHTML = `<p>${step.win}</p><button class="btn" id="go">Continuer</button>`;
+  $("go").onclick = next;
+  $("stamp").textContent = step.stamp; $("stamp").classList.remove("go"); void $("stamp").offsetWidth; $("stamp").classList.add("go");
+  burst(); render();
+}
+function burst() {
+  if (calm) return;
+  const colors = ["--coral", "--turq", "--sun", "--lav", "--live"];
+  for (let n = 0; n < 34; n++) {
+    const e = document.createElement("i"); e.className = "bit"; e.style.background = `var(${colors[n % 5]})`; $("stage").append(e);
+    const w = Math.random() * 7, r = 110 + Math.random() * 260;
+    e.animate([{ transform: "translate(0,0) scale(0)" }, { transform: `translate(${Math.cos(w) * r}px,${Math.sin(w) * r}px) rotate(${r * 2}deg) scale(1.2)`, opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(w) * r * 1.1}px,${Math.sin(w) * r + 90}px) rotate(${r * 3}deg) scale(.4)`, opacity: 0 }], { duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.1,.8,.4,1)" }).onfinish = () => e.remove();
+  }
+}
+function set(change) { cancelAnimationFrame(tween); if (t !== 1) { t = 1; } Object.assign(M, change); touched = true; render(); talk(); }
+
+/* Glisser */
+ARROWS.forEach(([x, y], n) => {
+  const h = $("handle" + n); let on = false;
+  const world = (e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($("svg").getScreenCTM().inverse()); return { [x]: snap(p.x), [y]: snap(-p.y) }; };
+  h.addEventListener("pointerdown", (e) => { on = true; h.setPointerCapture(e.pointerId); });
+  h.addEventListener("pointermove", (e) => { if (on) set(world(e)); });
+  for (const end of ["pointerup", "pointercancel"]) h.addEventListener(end, () => { if (on) { on = false; settle(); } });
+  h.addEventListener("keydown", (e) => {
+    const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!m) return;
+    e.preventDefault(); set({ [x]: snap(M[x] + m[0] * STEP), [y]: snap(M[y] + m[1] * STEP) });
+  });
+  h.addEventListener("keyup", (e) => { if (e.key.startsWith("Arrow")) settle(); });
+});
+$("matrix").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; set({ [b.dataset.k]: snap(M[b.dataset.k] + b.dataset.s * STEP) }); settle(); });
+$("morph").addEventListener("input", (e) => { cancelAnimationFrame(tween); t = +e.target.value; render(); });
+$("morph").addEventListener("change", settle);
+
+/* Navigation */
+function show(id) { for (const s of ["home", "game", "end"]) $(s).hidden = s !== id; scrollTo(0, 0); }
+function load(n, focus = true) {
+  index = n; step = STEPS[n]; won = false; touched = false; pair = null; t = 1;
+  show("game");
+  $("dots").innerHTML = [0, 1, 2, 3].map((s) => `<i class="${s < step.scene ? "done" : s === step.scene ? "on" : ""}"></i>`).join("");
+  $("dots").setAttribute("aria-label", `Scène ${step.scene + 1} sur 4`);
+  $("sceneTitle").textContent = step.title; $("intro").innerHTML = step.intro;
+  $("card").className = "card"; $("stamp").classList.remove("go");
+  $("targets").innerHTML = (step.targets || []).map(([x, y, c]) => `<g transform="translate(${x} ${-y})"><polygon class="target ns" points="${star(.55)}" fill="var(--${c})"/></g>`).join("");
+  glide(step.start); talk();
+  if (focus) $("sceneTitle").focus({ preventScroll: true });
+}
+function glide(to) {
+  cancelAnimationFrame(tween);
+  const from = { ...M }, t0 = performance.now(), dur = calm ? 0 : 600;
+  const tick = (now) => {
+    const p = dur ? Math.min(1, Math.max(0, (now - t0) / dur)) : 1, e = 1 - (1 - p) ** 3;
+    for (const k of "abcd") M[k] = p === 1 ? to[k] : from[k] + (to[k] - from[k]) * e;
+    render(); if (p < 1) tween = requestAnimationFrame(tick);
+  };
+  tick(t0);
+}
+function next() { if (index + 1 < STEPS.length) load(index + 1); else { show("end"); $("endTitle").focus({ preventScroll: true }); } }
+$("start").onclick = $("again").onclick = () => { M = { a: 1, b: 0, c: 0, d: 1 }; load(0); };
+for (const b of document.querySelectorAll(".motion")) b.onclick = () => setCalm(!calm);
+setCalm(calm);
+$("reset").onclick = () => load(index);
+$("skip").onclick = next;
+
+const jump = +new URLSearchParams(location.search).get("etape");   // ?etape=1 à 5, pour la revue
+if (jump >= 1 && jump <= STEPS.length) load(jump - 1, false);
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Conversations d'origine : locales seulement, publication à décider par Marc
+verbatim/
+
+node_modules/
+dist/
+test-results/
+playwright-report/
