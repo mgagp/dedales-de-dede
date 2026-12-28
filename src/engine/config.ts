@@ -6,6 +6,8 @@ export const CONFIG = {
   /** Aire à atteindre dans les deux défis de la scène « L'aire ». */
   areaGoal: 6,
   signedGoal: -2,
+  /** Scène « La formule » : nombres entiers, assez petits pour que la boîte reste lisible. Le but est hors de portée sans coin. */
+  formula: { snap: 1, min: 1, max: 4, cornerMax: 3, goal: 10 },
   /** Sous cette aire, la scène « Zéro » dit « Tout près ! ». */
   almostFlat: 1.5,
   /** Sous cette aire, on dessine Dédé aplati. */

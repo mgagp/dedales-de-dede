@@ -4,7 +4,7 @@ import { CONFIG } from "../engine/config";
 import { apply, det, IDENTITY, type Entry, type Matrix, type Point } from "../engine/matrix";
 import { shown, type Action, type State } from "../engine/state";
 import { STEPS } from "../engine/steps";
-import { Burst } from "./Burst";
+import { Celebration, Scrubber } from "./StageParts";
 import { Face } from "./Dede";
 import { formatNumber } from "./format";
 
@@ -72,7 +72,7 @@ export function Stage({ state, dispatch, calm, active }: Props) {
         {flat ? <Squashed shape={shape} middle={[(m.a + m.b) / 2, (m.c + m.d) / 2]} /> : <g transform={`matrix(${m.a} ${-m.c} ${m.b} ${-m.d} 0 0)`}><Face /></g>}
         <path className="unit ns" d="M0 0H1V-1H0Z" />
         {step.target && !state.solved && tips(step.target).map((p, i) => (
-          <g key={i} transform={move(p)}><polygon className="target ns" points={TARGET_STAR} fill={step.tasks[i]!.isDone(state.matrix) ? "var(--live)" : COLORS[i]} /></g>
+          <g key={i} transform={move(p)}><polygon className="target ns" points={TARGET_STAR} fill={step.tasks[i]!.isDone(state.matrix, state.placed) ? "var(--live)" : COLORS[i]} /></g>
         ))}
         {state.twins?.map((p, i) => (
           <g key={i} transform={move(apply(m, p))}>
@@ -108,18 +108,8 @@ export function Stage({ state, dispatch, calm, active }: Props) {
           <strong className="big" data-testid="aire">{formatNumber(flat ? 0 : step.meter === "signed" ? value : Math.abs(value))}</strong>
         </div>
       )}
-      <label className="morph">
-        <span className="caption">{fr.replay}</span>
-        <span>{fr.before}</span>
-        <input
-          type="range" min="0" max="1" step="0.01" value={state.time} aria-label={fr.scrub}
-          onChange={(e) => dispatch({ type: "scrub", time: Number(e.target.value) })}
-          onPointerUp={settle} onKeyUp={settle}
-        />
-        <span>{fr.after}</span>
-      </label>
-      {state.solved && <div className="stamp go" aria-hidden="true">{fr.steps[step.id].stamp}</div>}
-      {state.solved && !calm && <Burst />}
+      <Scrubber state={state} dispatch={dispatch} caption={fr.replay} from={fr.before} to={fr.after} label={fr.scrub} />
+      <Celebration state={state} calm={calm} />
     </section>
   );
 }

@@ -2,11 +2,13 @@ import { useEffect, useRef, useState, type Dispatch, type PointerEvent } from "r
 import { fr } from "../content/fr";
 import { CONFIG } from "../engine/config";
 import { det, type Entry } from "../engine/matrix";
-import { shown, type Action, type State } from "../engine/state";
+import { canNudge, shown, type Action, type State } from "../engine/state";
 import { isSolved, SCENE_COUNT, STEPS } from "../engine/steps";
 import { formatNumber } from "./format";
 import { Rich } from "./Rich";
 import { BeforeAfter, DedeSheet } from "./Sheet";
+import { BoxStage } from "./BoxStage";
+import { Equation } from "./Equation";
 import { Stage } from "./Stage";
 
 type Props = { state: State; dispatch: Dispatch<Action>; calm: boolean; onToggleCalm: () => void; onHome: () => void };
@@ -31,13 +33,16 @@ export function Game({ state, dispatch, calm, onToggleCalm, onHome }: Props) {
         </button>
         <button className="link" onClick={() => dispatch({ type: "next" })}>{fr.skip}</button>
       </header>
-      <Stage state={state} dispatch={dispatch} calm={calm} active={active} />
+      {step.kind === "plane"
+        ? <Stage state={state} dispatch={dispatch} calm={calm} active={active} />
+        : <BoxStage key={step.id} state={state} dispatch={dispatch} calm={calm} />}
       <section className="side">
         <h2 tabIndex={-1} ref={title}>{text.title}</h2>
         {!state.solved && step.introducesDede && <DedeSheet />}
         {!state.solved && <p><Rich text={text.intro} /></p>}
         <Card state={state} onNext={() => dispatch({ type: "next" })} />
         {step.meter !== "none" && <Tiles value={det(shown(state))} />}
+        {step.kind === "numbers" && <Equation matrix={state.matrix} live />}
         <MatrixTable state={state} dispatch={dispatch} onActive={setActive} />
         <details key={step.id}>
           <summary>{text.more.question}</summary>
@@ -52,14 +57,14 @@ export function Game({ state, dispatch, calm, onToggleCalm, onHome }: Props) {
 function Card({ state, onNext }: { state: State; onNext: () => void }) {
   const step = STEPS[state.index]!;
   const text = fr.steps[step.id];
-  const hint = state.touched && state.time === 1 && !isSolved(step, state.matrix) ? step.hint(state.matrix) : null;
+  const hint = state.touched && state.time === 1 && !isSolved(step, state.matrix, state.placed) ? step.hint(state.matrix) : null;
   return (
     <div className={`card${state.solved ? " win" : ""}`} aria-live="polite">
       {!state.solved && <p className="goal">{text.goal}</p>}
       {(step.tasks.length > 1 || state.solved) && (
         <ul className="tasks">
           {step.tasks.map(({ id, isDone }) => {
-            const done = state.solved || isDone(state.matrix);
+            const done = state.solved || isDone(state.matrix, state.placed);
             return <li key={id} className={done ? "done" : ""}><i aria-hidden="true">{done ? "✓" : ""}</i>{fr.tasks[id]}<span className="sr"> : {done ? fr.taskDone : fr.taskTodo}</span></li>;
           })}
         </ul>
@@ -67,6 +72,7 @@ function Card({ state, onNext }: { state: State; onNext: () => void }) {
       {state.solved ? (
         <>
           {step.introducesDede && <BeforeAfter matrix={step.target!} />}
+          {step.kind === "pieces" && <Equation matrix={state.matrix} />}
           {text.win.map((p) => <p key={p}><Rich text={p} /></p>)}
           <button className="btn" onClick={onNext}>{fr.next}</button>
         </>
@@ -106,6 +112,16 @@ function MatrixTable({ state, dispatch, onActive }: Pick<Props, "state" | "dispa
     dispatch({ type: "nudge", steps: { [entry]: steps } });
     dispatch({ type: "settle" });
   };
+  const { kind } = STEPS[state.index]!;
+  const button = (entry: Entry, side: 0 | 1) => {
+    const steps = side ? 1 : -1;
+    // `aria-disabled` plutôt que `disabled` : le bouton garde le focus au clavier.
+    return (
+      <button aria-label={fr.nudges[entry][side]} aria-disabled={!canNudge(state, { [entry]: steps })} onClick={() => nudge(entry, steps)}>
+        {ARROW_SIGNS[entry][side]}
+      </button>
+    );
+  };
   return (
     <div className="matrix" role="group" aria-label={fr.matrix}>
       <b className="c1">{fr.arrows[0]}</b>
@@ -116,9 +132,9 @@ function MatrixTable({ state, dispatch, onActive }: Pick<Props, "state" | "dispa
           onPointerEnter={() => onActive(entry)} onPointerLeave={(e: PointerEvent) => { if (e.pointerType === "mouse") onActive(null); }}
           onFocus={() => onActive(entry)} onBlur={() => onActive(null)}
         >
-          <button aria-label={fr.nudges[entry][0]} onClick={() => nudge(entry, -1)}>{ARROW_SIGNS[entry][0]}</button>
-          <output className={entry === "a" || entry === "c" ? "c1" : "c2"}>{formatNumber(state.matrix[entry])}</output>
-          <button aria-label={fr.nudges[entry][1]} onClick={() => nudge(entry, 1)}>{ARROW_SIGNS[entry][1]}</button>
+          {kind === "pieces" ? <span /> : button(entry, 0)}
+          <output className={entry === "a" || entry === "c" ? "c1" : "c2"}>{kind !== "plane" && <small>{entry} = </small>}{formatNumber(state.matrix[entry])}</output>
+          {kind !== "pieces" && button(entry, 1)}
         </div>
       ))}
     </div>

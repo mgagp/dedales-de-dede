@@ -1,6 +1,6 @@
 # Déterminant (nom provisoire) : spécification
 
-> **Version** 0.4 · **Date** 2026-12-28 · **Auteur** Marc
+> **Version** 0.5 · **Date** 2026-12-28 · **Auteur** Marc
 > En cas de doute sur l'intention, le texte d'origine fait foi (`verbatim/`, local seulement).
 
 ## 1. Vision
@@ -35,7 +35,7 @@ Faire vivre la magie du déterminant à un **adulte curieux qui a un peu oublié
 | 3. L'aire | Obtenir 6, puis 6 sans angle droit | L'aire est multipliée par un seul nombre, peu importe la forme | Oui |
 | 4. Zéro | Écraser Dédé | Des points se confondent : pas de retour en arrière | Oui |
 | 5. L'envers | Obtenir −2 | Le signe dit si le plan est retourné | Oui |
-| 6. `ad − bc` | Construire la formule avec ses chiffres | D'où vient le calcul | Non |
+| 6. `ad − bc` | Ranger deux triangles, puis choisir ses chiffres | La place de Dédé devient un rectangle a × d moins un coin b × c | Oui |
 | 7. Et après | Bac à sable, 3D, clé secrète, liens formels | L'idée tient en 3D et en n dimensions | Annoncé |
 
 ## 4. Exigences
@@ -54,6 +54,7 @@ Faire vivre la magie du déterminant à un **adulte curieux qui a un peu oublié
 - **R-12 [M]** On revient à l'accueil à tout moment, par le bouton « Accueil » ou par celui du navigateur.
 - **R-13 [M]** Chaque scène a une courte mise en contexte et un complément dépliable. La réussite dit d'abord ce qu'on vient d'accomplir.
 - **R-15 [M]** La scène « La machine » présente Dédé (un carré de 1 sur 1, dont les flèches sont les côtés), puis le compare avant et après, chiffres à l'appui. Assez de repères pour que quelqu'un qui se souvient un peu de ses maths fasse lui-même le lien.
+- **R-16 [M]** La formule se démontre par découpage : des morceaux qui glissent sans changer de taille. Les nombres y restent entiers et positifs, avec b ≤ a et c ≤ d, pour que le dessin soit toujours exact. Le complément dit que la formule vaut aussi ailleurs.
 - **R-14 [M]** Les boutons du tableau montrent le sens du mouvement (← → ↓ ↑), et des chevrons le rappellent autour de la flèche visée.
 
 ## 5. Cryptographie, en douceur
@@ -66,7 +67,7 @@ Faire vivre la magie du déterminant à un **adulte curieux qui a un peu oublié
 
 TypeScript, Vite, React, Motion, Vitest, Playwright, ESLint et pnpm, comme Whack-a-Mute. Graphique en SVG, sans bibliothèque. Écarts : pas de Howler tant qu'il n'y a pas de son, pas de Zod parce que les textes sont typés. GitHub Pages viendra plus tard.
 
-- `src/engine/` : pur, sans React ni navigateur. `matrix.ts` (calcul), `steps.ts` (défis et indices), `state.ts` (déroulement), `config.ts` (réglages).
+- `src/engine/` : pur, sans React ni navigateur. `matrix.ts` (calcul), `pieces.ts` (preuve par découpage), `steps.ts` (défis et indices), `state.ts` (déroulement), `config.ts` (réglages).
 - `src/content/fr.ts` : tous les textes.
 - `src/ui/` : interface. `theme.css` règle toute l'ambiance.
 

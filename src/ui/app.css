@@ -171,3 +171,29 @@ details p { padding-bottom: 12px; }
   .win .tasks { display: none; }
   .card.win .btn { box-shadow: 0 6px 0 var(--ink), 0 -10px 14px 12px #d9ffe6; }
 }
+
+/* ---------- La formule ---------- */
+.cells { fill: none; stroke: #12082b38; stroke-width: 1.5; }
+.frame { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linejoin: round; }
+.piece { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.slot { fill: #fff8e766; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 7 6; }
+.sliding { transition: transform .5s var(--spring); }
+.loose { cursor: grab; touch-action: none; outline: none; filter: drop-shadow(0 .06px 0 #12082b); }
+.loose:active { cursor: grabbing; }
+.loose .piece { stroke: #fff; stroke-width: 4; }
+.loose:focus-visible .piece { stroke-width: 8; }
+.inviting .loose .piece { animation: beckon 1.25s ease-in-out 4; }
+@keyframes beckon { 50% { opacity: .55; } }
+.size { font: .7px var(--display); text-anchor: middle; stroke: var(--ink); stroke-width: .14; paint-order: stroke; }
+.box.stage > svg { height: 100%; }
+.box.stage:has(.morph) > svg { height: calc(100% - 64px); }
+.cell small { font: 800 .85rem var(--text); opacity: .75; }
+.cell button[aria-disabled="true"] { opacity: .3; cursor: default; }
+.equation { display: flex; justify-content: center; align-items: center; gap: 10px; background: var(--cream); color: var(--ink); border: 4px solid var(--ink); border-radius: 16px; padding: 8px; font: 400 1.6rem/1.1 var(--display); }
+.card .equation { margin: 8px 0; }
+.equation b { font-weight: 400; }
+.equation strong { font-weight: 400; font-size: 2.1rem; }
+.equation .term { display: grid; justify-items: center; border-radius: 10px; padding: 5px 9px; background: var(--sun); }
+.equation .corner { background: #d8cdf5; }
+.equation small { font: 800 .75rem var(--text); }
+.n1 { color: #a81f1f; } .n2 { color: #04544d; }

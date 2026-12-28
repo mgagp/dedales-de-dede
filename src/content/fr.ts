@@ -100,6 +100,42 @@ const steps: Record<StepId, StepText> = {
     stamp: "FLIP !",
     win: [
       "Tu as retourné le plan entier ! **Déterminant −2** : le 2 dit que les aires ont doublé, le moins dit que tout est à l'envers. D'ailleurs, le 1 de Dédé se lit maintenant comme dans un miroir.",
+      "Il reste un mystère : comment trouver ce nombre sans compter les carreaux ?",
+    ],
+  },
+  pieces: {
+    title: "La formule",
+    intro: "Jusqu'ici, tu regardais l'aire. Voici comment la **calculer**, avec les quatre nombres et rien d'autre. Dédé est enfermé dans une boîte, entouré de morceaux : on va les ranger pour que la place qu'il occupe devienne facile à mesurer.",
+    goal: "Glisse les deux triangles qui brillent dans leur case pointillée.",
+    more: {
+      question: "Le jaune garde-t-il vraiment la même aire ?",
+      answer: [
+        "Oui. La boîte ne change pas, et les morceaux non plus : on les déplace sans les couper ni les superposer. La place qui reste a donc toujours la même aire que Dédé, même si elle change de forme.",
+        "C'est une vraie démonstration, comme celles des mathématiciens. Elle tient en un dessin.",
+      ],
+    },
+    stamp: "CLAC !",
+    win: [
+      "Tu viens de **démontrer** la formule ! Le jaune a gardé l'aire de Dédé, mais il se mesure maintenant sans effort : un rectangle de 3 sur 2, moins un coin de 1 sur 1.",
+      "Avec n'importe quels nombres, ça donne **a × d − b × c**. À ton tour de choisir les tiens.",
+    ],
+  },
+  numbers: {
+    title: "À toi de calculer",
+    intro: "Le grand rectangle multiplie les nombres d'une **diagonale** du tableau, a et d. Le coin qui manque multiplie ceux de l'autre, b et c. Change les nombres : le dessin et le calcul suivent.",
+    goal: "Obtiens un déterminant de 10.",
+    more: {
+      question: "Et avec zéro ou des nombres négatifs ?",
+      answer: [
+        "Si le coin est aussi grand que le rectangle, il ne reste plus rien : c'est le déterminant **zéro**, celui qui écrase tout.",
+        "La formule marche aussi avec des nombres négatifs, même si la boîte ne se dessine plus de la même façon. Dans La machine, les nombres étaient 2, −1, 1 et 2 : 2 × 2 − (−1) × 1 = 5. Voilà d'où sortaient les 5 carreaux de Dédé.",
+        "Ici, les nombres sont limités pour que le dessin reste simple à lire.",
+      ],
+    },
+    stamp: "EURÊKA !",
+    win: [
+      "Tu viens de calculer un **déterminant** avec la vraie formule, celle des cours d'algèbre linéaire : une diagonale multipliée, moins l'autre.",
+      "Et toi, tu sais en plus ce qu'il raconte : combien de fois les aires grandissent, si tout s'écrase, et de quel côté on se trouve.",
     ],
   },
 };
@@ -113,6 +149,9 @@ const tasks: Record<TaskId, string> = {
   twoArrows: "Deux vraies flèches",
   turnedOver: "Dédé à l'envers",
   minusTwo: "Déterminant de −2",
+  coralPlaced: "Triangle corail dans sa case",
+  turquoisePlaced: "Triangle turquoise dans sa case",
+  resultTen: "Déterminant de 10",
 };
 
 /** `n` est l'aire déjà mise en forme, avec son signe. */
@@ -131,6 +170,8 @@ const hints: Record<HintId, (n: string) => string> = {
   onZero: () => "Pile à plat. Continue, traverse !",
   stillFront: (n) => `${n} : encore à l'endroit. Fais passer une flèche par-dessus l'autre.`,
   nowBack: (n) => `${n} : il est à l'envers ! Reste à viser −2.`,
+  resultLow: (n) => `${n}. Il faut 10 : agrandis le rectangle, ou réduis le coin.`,
+  resultHigh: (n) => `${n}. Il faut 10 : réduis le rectangle, ou agrandis le coin.`,
 };
 
 export const fr = {
@@ -144,7 +185,7 @@ export const fr = {
     subtitle: "et le nombre caché",
     lead: "Un petit carré, deux flèches, et un seul nombre qui sait tout ce qui va leur arriver : le **déterminant**.",
     start: "Entrer dans le portail",
-    note: "Un didacticiel interactif en quatre scènes. On touche d'abord, les formules attendront.",
+    note: "Un didacticiel interactif en cinq scènes. On touche d'abord, la formule vient à la fin.",
   },
   motionOn: "Animations : oui",
   motionOff: "Animations : non",
@@ -176,6 +217,13 @@ export const fr = {
   before: "Avant",
   after: "Après",
   scrub: "Avant et après la transformation",
+  box: "La boîte de Dédé",
+  pieces: {
+    coral: "Triangle corail à ranger. Appuie sur Entrée pour le glisser dans sa case.",
+    turquoise: "Triangle turquoise à ranger. Appuie sur Entrée pour le glisser dans sa case.",
+  },
+  tidy: { caption: "Range les morceaux", from: "Dédé", to: "Rangés", label: "Des morceaux autour de Dédé aux morceaux rangés" },
+  equation: { label: "Le calcul", rectangle: "rectangle", corner: "coin" },
   meter: { area: "Aire", signed: "Déterminant" },
   tiles: (n: string) => `${n} carreaux couverts`,
   end: {
@@ -185,11 +233,11 @@ export const fr = {
       ["Sa taille", "dit combien de fois les aires grandissent."],
       ["Zéro", "dit que tout est écrasé, sans retour possible."],
       ["Son signe", "dit si le plan a été retourné comme une crêpe."],
+      ["Sa formule", "a × d − b × c : un rectangle, moins un coin."],
     ],
     beyond: "En 3D, il mesure des volumes. Au-delà, on ne peut plus dessiner, mais l'idée tient toujours.",
     soon: "À venir",
     next: [
-      ["La formule", "Construire a·d − b·c avec tes propres chiffres."],
       ["Le bac à sable", "Tout déformer, sans consigne."],
       ["Le cube", "Le même secret, en trois dimensions."],
       ["La clé secrète", "Brouiller un message avec une matrice, puis le retrouver."],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Matrix } from "../../src/engine/matrix";
-import { INITIAL, reduce, shown, snap, type State } from "../../src/engine/state";
+import { canNudge, INITIAL, reduce, shown, snap, type State } from "../../src/engine/state";
 import { isSolved, STEPS, type StepId } from "../../src/engine/steps";
 
 const at = (id: StepId): State => {
@@ -17,6 +17,7 @@ describe("défis", () => {
     ["shear", { a: 3, b: 1, c: 0, d: 2 }],
     ["zero", { a: 2, b: 4, c: 1, d: 2 }],
     ["flip", { a: 2, b: 0.5, c: 0, d: -1 }],
+    ["numbers", { a: 4, b: 2, c: 1, d: 3 }],
   ])("R-05 : %s se réussit au relâchement, pas avant", (id, solution) => {
     const moved = place(at(id), solution);
     expect(moved.solved).toBe(false);
@@ -25,7 +26,7 @@ describe("défis", () => {
 
   it("R-05 : aucune étape n'est réussie dès son ouverture", () => {
     for (const step of STEPS) {
-      expect(isSolved(step, step.start)).toBe(false);
+      expect(isSolved(step, step.start, INITIAL.placed)).toBe(false);
       expect(settle(at(step.id)).solved).toBe(false);
     }
   });
@@ -45,14 +46,17 @@ describe("défis", () => {
     ["flip", { a: 1, b: 1, c: 1, d: 1 }, "onZero"],
     ["flip", { a: 1, b: 0, c: 0, d: 1 }, "stillFront"],
     ["flip", { a: 0, b: 1, c: 1, d: 0 }, "nowBack"],
+    ["numbers", { a: 2, b: 1, c: 1, d: 2 }, "resultLow"],
+    ["numbers", { a: 4, b: 1, c: 1, d: 4 }, "resultHigh"],
+    ["numbers", { a: 4, b: 0, c: 1, d: 3 }, "resultHigh"],
   ])("R-04 : %s explique ce qu'il manque (%o)", (id, matrix, hint) => {
     const step = STEPS.find((s) => s.id === id)!;
-    expect(isSolved(step, matrix)).toBe(false);
+    expect(isSolved(step, matrix, INITIAL.placed)).toBe(false);
     expect(step.hint(matrix)).toBe(hint);
   });
 
   it("R-11 : chaque partie du défi se coche à part", () => {
-    const ticks = (id: StepId, m: Matrix) => STEPS.find((s) => s.id === id)!.tasks.map((t) => t.isDone(m));
+    const ticks = (id: StepId, m: Matrix) => STEPS.find((s) => s.id === id)!.tasks.map((t) => t.isDone(m, INITIAL.placed));
     expect(ticks("machine", { a: 2, b: 0, c: 1, d: 1 })).toEqual([true, false]);
     expect(ticks("shear", { a: 3, b: 0, c: 0, d: 2 })).toEqual([true, false]);
     expect(ticks("zero", { a: 0, b: 1, c: 0, d: 2 })).toEqual([true, false]);
@@ -63,6 +67,21 @@ describe("défis", () => {
   it("R-12 : l'accueil garde l'étape en cours", () => {
     const s = place(at("zero"), { a: 1, b: 0, c: 0, d: 1 });
     expect(reduce(reduce(s, { type: "home" }), { type: "resume" })).toEqual(s);
+  });
+
+  it("R-05 : le casse-tête se réussit quand les deux triangles sont rangés", () => {
+    const one = settle(reduce(at("pieces"), { type: "place", piece: "coral" }));
+    expect(one.solved).toBe(false);
+    expect(settle(reduce(one, { type: "place", piece: "turquoise" })).solved).toBe(true);
+  });
+
+  it("R-16 : dans la boîte, un nombre qui empêcherait le dessin est refusé", () => {
+    const s = at("numbers");
+    expect(canNudge(s, { a: 1 })).toBe(true);
+    const low = place(s, { a: 1, b: 1, c: 1, d: 2 });
+    expect(canNudge(low, { b: 1 })).toBe(false);
+    expect(reduce(low, { type: "nudge", steps: { b: 1 } }).matrix).toEqual(low.matrix);
+    expect(canNudge(place(s, { a: 3, b: 0, c: 1, d: 2 }), { b: -1 })).toBe(false);
   });
 
   it("R-05 : le curseur « Avant » ne valide rien", () => {

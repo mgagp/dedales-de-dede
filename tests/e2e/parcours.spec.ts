@@ -65,6 +65,21 @@ test("R-01 à R-06 : le parcours complet, de l'accueil au mot « déterminant »
   await expect(page.getByTestId("aire")).toHaveText("−2");
   await next(page);
 
+  await title(page, "La formule");
+  await drag(page, [1.4, 2.7], [0.4, 0.7]);
+  await expect(page.locator(".tasks .done")).toHaveCount(1);
+  await page.getByRole("button", { name: /Triangle turquoise/ }).press("Enter");
+  await expect(page.getByText("Tu viens de démontrer la formule")).toBeVisible();
+  await expect(page.getByTestId("resultat")).toHaveText("5");
+  await next(page);
+
+  await title(page, "À toi de calculer");
+  await press(page, "Corail vers la droite", 1);
+  await press(page, "Turquoise vers le haut", 1);
+  await press(page, "Turquoise vers la droite", 1);
+  await expect(page.getByTestId("resultat")).toHaveText("10");
+  await next(page);
+
   await expect(page.getByRole("heading", { name: "le déterminant" })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -78,7 +93,7 @@ test("R-01 : une flèche se déplace au clavier", async ({ page }) => {
 });
 
 test("D-4 : rien ne déborde, et « Continuer » se voit sans défiler", async ({ page }) => {
-  for (const step of [1, 2, 3, 4, 5]) {
+  for (const step of [1, 2, 3, 4, 5, 6, 7]) {
     await page.goto(`./?etape=${step}`);
     // Comparer à la taille demandée : un navigateur mobile élargit `innerWidth` quand la page déborde.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
@@ -138,7 +153,7 @@ test("R-08 : aucune animation ne tourne sans fin", async ({ browser }) => {
 });
 
 test("R-13 : chaque scène a son complément dépliable", async ({ page }) => {
-  for (const step of [1, 2, 3, 4, 5]) {
+  for (const step of [1, 2, 3, 4, 5, 6, 7]) {
     await page.goto(`./?etape=${step}`);
     await expect(page.locator("details p").first()).toBeHidden();
     await page.locator("summary").click();
@@ -154,4 +169,12 @@ test("R-14 : viser un nombre montre le sens du mouvement sur la flèche", async 
   else await up.hover();
   await expect(page.locator(".cue")).toHaveCount(1);
   await page.screenshot({ path: `test-results/reperes-${isMobile ? "telephone" : "ordinateur"}.png` });
+});
+
+test("R-16 : un triangle lâché loin de sa case revient, un simple toucher le range", async ({ page }) => {
+  await page.goto("./?etape=6");
+  await drag(page, [1.4, 2.7], [3.5, 2.7]);
+  await expect(page.locator(".loose")).toHaveCount(2);
+  await drag(page, [1.4, 2.7], [1.4, 2.7]);
+  await expect(page.locator(".loose")).toHaveCount(1);
 });
