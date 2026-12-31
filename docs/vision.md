@@ -32,7 +32,7 @@ Ils viennent des parties jouées et corrigées, pas d'une théorie. Ils valent p
 
 ## Cap actuel
 
-Finir et mettre en ligne **un seul** dédale, celui du déterminant. C'est lui qui dira si la formule fonctionne.
+Finir **un seul** dédale, celui du déterminant. C'est lui qui dira si la formule fonctionne.
 
 ## Évolutions possibles
 

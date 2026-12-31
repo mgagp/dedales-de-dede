@@ -1,0 +1,42 @@
+# Vérifie le site sur chaque PR, et avant chaque mise en ligne (appelé par pages.yml).
+name: Vérification
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    name: Typecheck, tests et parcours complet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm size
+      # Méthode standard de la documentation de Playwright : le navigateur suit la version du paquet.
+      - name: Installer Chromium pour Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Parcours complet (téléphone et ordinateur)
+        run: pnpm e2e
+      - name: Garder le rapport Playwright en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
