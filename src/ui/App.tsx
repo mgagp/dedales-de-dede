@@ -1,5 +1,5 @@
 import { animate } from "motion";
-import { useEffect, useReducer } from "react";
+import { useEffect, useLayoutEffect, useReducer } from "react";
 import { CONFIG } from "../engine/config";
 import { lerp } from "../engine/matrix";
 import { INITIAL, reduce, type State } from "../engine/state";
@@ -8,7 +8,7 @@ import { End, Home } from "./Screens";
 import { Game } from "./Game";
 import { useCalm } from "./useCalm";
 
-/** `?etape=1` à `5` ouvre directement une étape, pour la revue et les tests. */
+/** `?etape=1` à `9` ouvre directement une étape, pour la revue et les tests. */
 function initialState(state: State): State {
   const step = Number(new URLSearchParams(location.search).get("etape"));
   return STEPS[step - 1] ? reduce(state, { type: "open", index: step - 1 }) : state;
@@ -40,11 +40,13 @@ export function App() {
 
   // Tant que le joueur n'a rien touché, la matrice glisse vers celle de départ de l'étape.
   const arriving = screen === "game" && !touched && matrix !== start;
-  useEffect(() => {
+  // Avant l'affichage : en mode calme, les flèches ne se montrent jamais à leur ancienne place.
+  useLayoutEffect(() => {
     if (!arriving) return;
+    if (calm) return dispatch({ type: "glide", matrix: start });
     const from = matrix;
     const glide = animate(0, 1, {
-      duration: calm ? 0 : CONFIG.glideSeconds,
+      duration: CONFIG.glideSeconds,
       ease: "easeOut",
       onUpdate: (t) => dispatch({ type: "glide", matrix: lerp(from, start, t) }),
     });

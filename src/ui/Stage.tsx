@@ -1,11 +1,11 @@
 import { useRef, type Dispatch, type KeyboardEvent, type PointerEvent } from "react";
 import { fr } from "../content/fr";
 import { CONFIG } from "../engine/config";
-import { apply, det, IDENTITY, type Entry, type Matrix, type Point } from "../engine/matrix";
-import { shown, type Action, type State } from "../engine/state";
+import { angleOf, apply, det, IDENTITY, isCountable, type Entry, type Matrix, type Point } from "../engine/matrix";
+import { QUARTER, settled, shown, type Action, type State } from "../engine/state";
 import { STEPS } from "../engine/steps";
 import { Celebration, Scrubber } from "./StageParts";
-import { Face } from "./Dede";
+import { Cells, Face } from "./Dede";
 import { formatNumber } from "./format";
 
 /* Le SVG a y vers le bas, les maths ont y vers le haut : la conversion se fait ici seulement. */
@@ -47,15 +47,22 @@ export function Stage({ state, dispatch, calm, active }: Props) {
   const flipped = value < 0 && !flat;
   const shape = `M0 0L${at([m.a, m.c])}L${at([m.a + m.b, m.c + m.d])}L${at([m.b, m.d])}Z`;
 
+  const countable = isCountable(m);
+
   const drag = (arrow: number, e: PointerEvent) => {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse());
+    if (step.turns) return dispatch({ type: "turn", angle: Math.atan2(-p.y, p.x) - arrow * QUARTER });
     dispatch({ type: "move", change: change(arrow, [p.x, -p.y]) });
   };
   const press = (arrow: number, e: KeyboardEvent) => {
     const direction = KEYS[e.key];
     if (!direction) return;
     e.preventDefault();
+    if (step.turns) {
+      const side = direction[0] < 0 || direction[1] > 0 ? 1 : -1;
+      return dispatch({ type: "turn", angle: angleOf(settled(state)) + side * QUARTER });
+    }
     dispatch({ type: "nudge", steps: change(arrow, direction) });
   };
   const settle = () => dispatch({ type: "settle" });
@@ -66,11 +73,13 @@ export function Stage({ state, dispatch, calm, active }: Props) {
         <circle className="ring ns" r="4.55" />
         <path className="grid ns" d={gridPath(m, 12)} />
         <path className="axes ns" d="M-40 0H40M0-40V40" />
+        {countable && <path className="ghost ns" d={GHOST} />}
         <path className="body ns" d={shape} style={{ fill: flipped ? "var(--lav)" : "var(--sun)" }} />
-        <path className="ghost ns" d={GHOST} />
+        {/* Sur un rectangle, on compte ses propres carreaux ; sinon, ceux du plan, par transparence. */}
+        {countable ? <Cells matrix={m} /> : <path className="ghost ns" d={GHOST} />}
         {/* Le navigateur ne dessine rien avec une matrice de déterminant nul : Dédé écrasé est dessiné à part. */}
         {flat ? <Squashed shape={shape} middle={[(m.a + m.b) / 2, (m.c + m.d) / 2]} /> : <g transform={`matrix(${m.a} ${-m.c} ${m.b} ${-m.d} 0 0)`}><Face /></g>}
-        <path className="unit ns" d="M0 0H1V-1H0Z" />
+        <path className="unit ns" d={step.versus ? `M0 0H${step.start.a}V${-step.start.d}H0Z` : "M0 0H1V-1H0Z"} />
         {step.target && !state.solved && tips(step.target).map((p, i) => (
           <g key={i} transform={move(p)}><polygon className="target ns" points={TARGET_STAR} fill={step.tasks[i]!.isDone(state.matrix, state.placed) ? "var(--live)" : COLORS[i]} /></g>
         ))}
@@ -99,7 +108,7 @@ export function Stage({ state, dispatch, calm, active }: Props) {
             <path d="M0-.17L.11 .11L0 .04L-.11 .11Z" fill="var(--ink)" transform={`rotate(${(Math.atan2(p[0], p[1]) * 180) / Math.PI})`} />
           </g>
         ))}
-        {active && <DirectionCue at={tips(m)[active === "a" || active === "c" ? 0 : 1]} vertical={active === "c" || active === "d"} />}
+        {active && !(step.upright && (active === "b" || active === "c")) && <DirectionCue at={tips(m)[active === "a" || active === "c" ? 0 : 1]} vertical={active === "c" || active === "d"} />}
       </svg>
 
       {step.meter !== "none" && (

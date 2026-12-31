@@ -2,15 +2,15 @@ import { CONFIG } from "./config";
 import { fitsBox, type Placed } from "./pieces";
 import { det, IDENTITY, isRightAngled, lengths, near, type Matrix } from "./matrix";
 
-export type StepId = "machine" | "area" | "shear" | "zero" | "flip" | "pieces" | "numbers";
+export type StepId = "machine" | "turn" | "area" | "shear" | "zero" | "flip" | "tilt" | "pieces" | "numbers";
 export type HintId =
-  | "coralDone" | "turquoiseDone" | "flippedEarly" | "areaZero" | "areaLow" | "areaHigh"
+  | "coralDone" | "turquoiseDone" | "flippedEarly" | "turning" | "areaLow" | "areaHigh" | "sameRectangle"
   | "stillSquare" | "areaLost" | "arrowGone" | "almostFlat" | "sameLine"
   | "onZero" | "stillFront" | "nowBack"
   | "resultLow" | "resultHigh";
 
 export type TaskId =
-  | "coralOnStar" | "turquoiseOnStar" | "areaSix" | "noRightAngle"
+  | "coralOnStar" | "turquoiseOnStar" | "areaSix" | "otherRectangle" | "noRightAngle"
   | "areaZero" | "twoArrows" | "turnedOver" | "minusTwo"
   | "coralPlaced" | "turquoisePlaced" | "resultTen";
 /** Une partie du défi, cochée en direct. Le défi est réussi quand toutes le sont. */
@@ -23,6 +23,12 @@ export type Step = Readonly<{
   /** `plane` : le plan à déformer. `pieces` : la boîte à ranger. `numbers` : la boîte qui suit les nombres. */
   kind: "plane" | "pieces" | "numbers";
   start: Matrix;
+  /** Dédé reste un rectangle bien droit, à l'endroit : pencher et retourner sont gardés pour les scènes suivantes. */
+  upright?: boolean;
+  /** Dédé est rigide : ses deux flèches tournent ensemble, par quarts de tour. */
+  turns?: boolean;
+  /** Comparer « largeur × hauteur » à l'aire réelle, avec le contour de départ en repère. */
+  versus?: boolean;
   /** Règle propre à l'étape pour les nombres. Un geste qui la brise est ignoré. */
   allows?: (m: Matrix) => boolean;
   /** Où chaque flèche doit arriver, quand le défi le montre. */
@@ -37,11 +43,25 @@ export type Step = Readonly<{
   hint: (m: Matrix) => HintId | null;
 }>;
 
-const MACHINE_TARGET: Matrix = { a: 2, b: -1, c: 1, d: 2 };
-/** Même aire que la première scène : 5. */
+/** Le rectangle de 6 carreaux qu'on suit tout au long du parcours. */
+const RECTANGLE: Matrix = { a: 3, b: 0, c: 0, d: 2 };
+/** Le même, un quart de tour plus loin. */
+const TURNED: Matrix = { a: 0, b: -2, c: 3, d: 0 };
+/** Encore 6 d'aire, mais de travers. */
+const SLANTED: Matrix = { a: 2, b: -2, c: 1, d: 2 };
+/** a × d donne encore 6, mais l'aire tombe à 5 : il manque un carreau, celui de b × c. */
 const FORMULA_START: Matrix = { a: 3, b: 1, c: 1, d: 2 };
 const coralOn = (m: Matrix, t: Matrix) => near(m.a, t.a) && near(m.c, t.c);
 const turquoiseOn = (m: Matrix, t: Matrix) => near(m.b, t.b) && near(m.d, t.d);
+/** Défi « chaque flèche sur son étoile ». */
+const reach = (target: Matrix): Pick<Step, "target" | "tasks" | "hint"> => ({
+  target,
+  tasks: [
+    { id: "coralOnStar", isDone: (m) => coralOn(m, target) },
+    { id: "turquoiseOnStar", isDone: (m) => turquoiseOn(m, target) },
+  ],
+  hint: (m) => (coralOn(m, target) ? "coralDone" : turquoiseOn(m, target) ? "turquoiseDone" : null),
+});
 
 const AREA_SIX: Task = { id: "areaSix", isDone: (m) => near(det(m), CONFIG.areaGoal) };
 
@@ -49,25 +69,18 @@ export const isSolved = (step: Step, m: Matrix, placed: Placed) => step.tasks.ev
 
 export const STEPS: readonly Step[] = [
   {
-    id: "machine", scene: 0, kind: "plane", start: IDENTITY, target: MACHINE_TARGET, meter: "none", introducesDede: true,
-    tasks: [
-      { id: "coralOnStar", isDone: (m) => coralOn(m, MACHINE_TARGET) },
-      { id: "turquoiseOnStar", isDone: (m) => turquoiseOn(m, MACHINE_TARGET) },
-    ],
-    hint: (m) => (coralOn(m, MACHINE_TARGET) ? "coralDone" : turquoiseOn(m, MACHINE_TARGET) ? "turquoiseDone" : null),
+    id: "machine", scene: 0, kind: "plane", start: IDENTITY, meter: "area", upright: true, introducesDede: true, ...reach(RECTANGLE),
   },
   {
-    id: "area", scene: 1, kind: "plane", start: IDENTITY, meter: "area",
-    tasks: [AREA_SIX],
-    hint: (m) => {
-      const area = det(m);
-      if (near(area, 0)) return "areaZero";
-      if (area < 0) return "flippedEarly";
-      return area < CONFIG.areaGoal ? "areaLow" : "areaHigh";
-    },
+    id: "turn", scene: 0, kind: "plane", start: RECTANGLE, meter: "area", turns: true, ...reach(TURNED), hint: () => "turning",
   },
   {
-    id: "shear", scene: 1, kind: "plane", start: { a: 3, b: 0, c: 0, d: 2 }, meter: "area",
+    id: "area", scene: 1, kind: "plane", start: RECTANGLE, meter: "area", upright: true,
+    tasks: [AREA_SIX, { id: "otherRectangle", isDone: (m) => !near(m.a, RECTANGLE.a) }],
+    hint: (m) => (near(det(m), CONFIG.areaGoal) ? "sameRectangle" : det(m) < CONFIG.areaGoal ? "areaLow" : "areaHigh"),
+  },
+  {
+    id: "shear", scene: 1, kind: "plane", start: RECTANGLE, meter: "area",
     tasks: [AREA_SIX, { id: "noRightAngle", isDone: (m) => !isRightAngled(m) }],
     hint: (m) => {
       const area = det(m);
@@ -76,7 +89,7 @@ export const STEPS: readonly Step[] = [
     },
   },
   {
-    id: "zero", scene: 2, kind: "plane", start: MACHINE_TARGET, meter: "area", showTwins: true,
+    id: "zero", scene: 2, kind: "plane", start: SLANTED, meter: "area", showTwins: true,
     tasks: [
       { id: "areaZero", isDone: (m) => near(det(m), 0) },
       { id: "twoArrows", isDone: (m) => lengths(m).every((l) => l > 0) },
@@ -87,12 +100,15 @@ export const STEPS: readonly Step[] = [
     },
   },
   {
-    id: "flip", scene: 3, kind: "plane", start: { a: 2, b: 0.5, c: 0, d: 1.5 }, meter: "signed",
+    id: "flip", scene: 3, kind: "plane", start: { a: 2, b: 1, c: 0, d: 1 }, meter: "signed",
     tasks: [
       { id: "turnedOver", isDone: (m) => det(m) < 0 && !near(det(m), 0) },
       { id: "minusTwo", isDone: (m) => near(det(m), CONFIG.signedGoal) },
     ],
     hint: (m) => (near(det(m), 0) ? "onZero" : det(m) > 0 ? "stillFront" : "nowBack"),
+  },
+  {
+    id: "tilt", scene: 4, kind: "plane", start: RECTANGLE, meter: "area", versus: true, ...reach(FORMULA_START),
   },
   {
     id: "pieces", scene: 4, kind: "pieces", start: FORMULA_START, meter: "none",

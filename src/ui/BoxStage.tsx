@@ -1,7 +1,7 @@
 import { useRef, useState, type Dispatch, type PointerEvent } from "react";
 import { fr } from "../content/fr";
 import { CONFIG } from "../engine/config";
-import type { Matrix, Point } from "../engine/matrix";
+import { det, type Matrix, type Point } from "../engine/matrix";
 import { pieces, type PieceId } from "../engine/pieces";
 import type { Action, State } from "../engine/state";
 import { STEPS } from "../engine/steps";
@@ -18,6 +18,7 @@ const MARGIN = 1.1;
 /** Un triangle lâché à moins de cette distance de sa case s'y range ; un simple toucher aussi. */
 const REACH = 0.9;
 const TAP = 0.12;
+const BEND = 0.3;
 
 type Props = { state: State; dispatch: Dispatch<Action>; calm: boolean };
 
@@ -35,6 +36,9 @@ export function BoxStage({ state, dispatch, calm }: Props) {
   const all = pieces(m);
   const untouched = puzzle ? !drag && !state.placed.coral && !state.placed.turquoise : state.time === 0;
   const tidy = puzzle ? state.placed.coral && state.placed.turquoise : state.time === 1;
+
+  /** Un triangle à la fois : celui qu'on tient, sinon le prochain à ranger. */
+  const guided = puzzle ? (drag?.id ?? all.find(({ slot }) => slot && !state.placed[slot.id])?.slot?.id) : undefined;
 
   const at = (e: PointerEvent): Point => {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse());
@@ -60,10 +64,10 @@ export function BoxStage({ state, dispatch, calm }: Props) {
           </pattern>
         </defs>
         <rect x="0" y={-height} width={width} height={height} fill="var(--sun)" />
-        {untouched && <g transform={`matrix(${m.a} ${-m.c} ${m.b} ${-m.d} 0 0)`}><Face /></g>}
+        {untouched && <g transform={`matrix(${m.a} ${-m.c} ${m.b} ${-m.d} 0 0)`}><Face plain /></g>}
         {tidy && <TidyFace matrix={m} />}
         <path className="cells ns" d={gridOf(width, height)} />
-        {puzzle && all.map(({ slot, points }) => slot && !state.placed[slot.id] && (
+        {puzzle && all.map(({ slot, points }) => slot?.id === guided && slot && (
           <polygon key={slot.id} className="slot ns" points={poly(points)} style={shift(slot.by)} />
         ))}
         {all.map(({ color, points, slot }, i) => {
@@ -74,7 +78,7 @@ export function BoxStage({ state, dispatch, calm }: Props) {
           const dragging = drag?.id === slot.id;
           return (
             <g
-              key={i} className={`loose${dragging ? "" : " sliding"}`} style={shift(dragging ? drag.by : [0, 0])}
+              key={i} className={`loose${dragging ? "" : " sliding"}${slot.id === guided ? " guided" : ""}`} style={shift(dragging ? drag.by : [0, 0])}
               role="button" tabIndex={0} aria-label={fr.pieces[slot.id]}
               onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ id: slot.id, from: at(e), by: [0, 0] }); }}
               onPointerMove={(e) => { if (dragging) { const [x, y] = at(e); setDrag({ ...drag, by: [x - drag.from[0], y - drag.from[1]] }); } }}
@@ -85,12 +89,51 @@ export function BoxStage({ state, dispatch, calm }: Props) {
             </g>
           );
         })}
+        {tidy && <Subtraction matrix={m} />}
+        {!drag && all.map(({ points, slot }) => slot?.id === guided && slot && <Guide key={slot.id} from={center(points)} by={slot.by} />)}
         <rect className="frame ns" x="0" y={-height} width={width} height={height} />
         <Sizes matrix={m} />
       </svg>
+      {puzzle && (
+        <div className="meter">
+          <span>{fr.yellow}</span>
+          <strong className="big" data-testid="jaune">{formatNumber(det(m))}</strong>
+        </div>
+      )}
       {!puzzle && <Scrubber state={state} dispatch={dispatch} caption={fr.tidy.caption} from={fr.tidy.from} to={fr.tidy.to} label={fr.tidy.label} />}
       <Celebration state={state} calm={calm} />
     </section>
+  );
+}
+
+const center = (points: readonly Point[]): Point =>
+  [0, 1].map((k) => points.reduce((sum, p) => sum + p[k]!, 0) / points.length) as unknown as Point;
+
+/** Flèche courbée, du triangle à sa case. */
+function Guide({ from: [x, y], by: [dx, dy] }: { from: Point; by: Point }) {
+  const [ex, ey] = [x + dx, y + dy];
+  // Le milieu est poussé de côté, vers la gauche du trajet : c'est ce qui courbe la flèche.
+  const [cx, cy] = [x + dx / 2 - dy * BEND, y + dy / 2 + dx * BEND];
+  const angle = (Math.atan2(-(ey - cy), ex - cx) * 180) / Math.PI;
+  const line = `M${x} ${-y}Q${cx} ${-cy} ${ex} ${-ey}`;
+  const head = { d: "M-.3-.26L.12 0L-.3 .26", transform: `translate(${ex} ${-ey}) rotate(${angle})` };
+  return (
+    <g className="guide" aria-hidden="true">
+      {[["var(--ink)", ".3"], ["var(--cream)", ".14"]].map(([stroke, width]) => (
+        <g key={width} stroke={stroke} strokeWidth={width}><path d={line} /><path {...head} /></g>
+      ))}
+      <circle cx={x} cy={-y} r=".15" fill="var(--cream)" stroke="var(--ink)" strokeWidth=".08" />
+    </g>
+  );
+}
+
+/** Le rectangle a × d bien visible, et le coin b × c qu'on lui enlève. */
+function Subtraction({ matrix: { a, b, c, d } }: { matrix: Matrix }) {
+  return (
+    <>
+      <rect className="whole ns" x="0" y={-(c + d)} width={a} height={d} />
+      {b * c > 0 && <text className="size" x={b / 2} y={-(d + c / 2) + 0.24} fill="var(--cream)">{formatNumber(-b * c)}</text>}
+    </>
   );
 }
 
@@ -124,5 +167,5 @@ function TidyFace({ matrix: { a, b, c, d } }: { matrix: Matrix }) {
   const side = Math.min(Math.max(beside, below), 2);
   if (side < 1) return null;
   const [x, y] = beside >= below ? [a - side, c] : [(a - side) / 2, c];
-  return <g transform={`translate(${x} ${-y}) scale(${side} ${-side})`}><Face /></g>;
+  return <g transform={`translate(${x} ${-y}) scale(${side} ${-side})`}><Face plain /></g>;
 }

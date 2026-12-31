@@ -1,8 +1,29 @@
-# Déterminant (nom provisoire)
+# Les Dédales de Dédé
 
-Un parcours web interactif et coloré pour **sentir** ce qu'est le déterminant d'une matrice, avant toute formule.
+Dédé est un petit carré curieux. Il explore les mathématiques, et on le suit **avec les mains** : on attrape, on déforme, on devine, on réussit un petit défi. La formule vient après, quand on sait déjà ce qu'elle raconte.
 
-État : prototype local. La spécification est dans [SPEC.md](SPEC.md), et la référence visuelle dans [design/maquette-v1.html](design/maquette-v1.html).
+Ce n'est ni un cours ni un jeu d'exercices. C'est un outil pour bâtir une **intuition**, pour les adultes curieux qui ont un peu oublié leurs maths.
+
+## Le premier dédale : Dédé et le nombre caché
+
+Une matrice, c'est quatre nombres. Un seul autre nombre résume ce qu'elle fait au plan : son **déterminant**. En cinq scènes, on le voit grandir, tenir bon quand Dédé tourne, tomber à zéro et changer de signe, puis on démontre sa formule en rangeant deux triangles.
+
+## État d'avancement
+
+| | |
+|---|---|
+| **Jouable** | Les cinq scènes, en français, sur ordinateur et en format téléphone |
+| **En cours** | Ajustements après chaque partie jouée |
+| **À vérifier** | Essai sur un vrai téléphone |
+| **Ensuite** | Un bac à sable sans consigne, puis une mise en ligne |
+
+Pas de compte, pas de score, pas de chronomètre, aucune donnée recueillie.
+
+## Pour en savoir plus
+
+- [Vision](docs/vision.md) : l'intention, les principes et les évolutions possibles.
+- [Spécification](SPEC.md) : le premier dédale en détail, ses exigences et ses décisions.
+- [Maquette](design/maquette-v1.html) : la référence visuelle.
 
 ## Développement
 
@@ -17,4 +38,8 @@ pnpm build      # version de production dans dist/
 pnpm size       # poids de la page (limite de 300 Ko compressés)
 ```
 
-`?etape=1` à `?etape=5` ouvre directement une étape.
+`?etape=1` à `?etape=9` ouvre directement une étape. Les textes sont dans `src/content/fr.ts`, les réglages dans `src/engine/config.ts`.
+
+## Licence
+
+[MIT](LICENSE)

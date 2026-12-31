@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type Dispatch, type PointerEvent } from "react";
 import { fr } from "../content/fr";
 import { CONFIG } from "../engine/config";
-import { det, type Entry } from "../engine/matrix";
-import { canNudge, shown, type Action, type State } from "../engine/state";
+import { angleOf, det, type Entry } from "../engine/matrix";
+import { canNudge, QUARTER, settled, shown, type Action, type State } from "../engine/state";
 import { isSolved, SCENE_COUNT, STEPS } from "../engine/steps";
 import { formatNumber } from "./format";
 import { Rich } from "./Rich";
 import { BeforeAfter, DedeSheet } from "./Sheet";
 import { BoxStage } from "./BoxStage";
-import { Equation } from "./Equation";
+import { Equation, Versus } from "./Equation";
 import { Stage } from "./Stage";
 
 type Props = { state: State; dispatch: Dispatch<Action>; calm: boolean; onToggleCalm: () => void; onHome: () => void };
@@ -41,11 +41,12 @@ export function Game({ state, dispatch, calm, onToggleCalm, onHome }: Props) {
         {!state.solved && step.introducesDede && <DedeSheet />}
         {!state.solved && <p><Rich text={text.intro} /></p>}
         <Card state={state} onNext={() => dispatch({ type: "next" })} />
-        {step.meter !== "none" && <Tiles value={det(shown(state))} />}
+        {step.meter !== "none" && <Tiles value={det(shown(state))} atLeast={Math.max(CONFIG.areaGoal, Math.ceil(det(step.start)))} />}
+        {step.versus && !state.solved && <Versus matrix={settled(state)} />}
         {step.kind === "numbers" && <Equation matrix={state.matrix} live />}
         <MatrixTable state={state} dispatch={dispatch} onActive={setActive} />
         <details key={step.id}>
-          <summary>{text.more.question}</summary>
+          <summary><Rich text={text.more.question} /></summary>
           {text.more.answer.map((p) => <p key={p}><Rich text={p} /></p>)}
         </details>
         <button className="link restart" onClick={() => dispatch({ type: "open", index: state.index })}>{fr.restart}</button>
@@ -60,7 +61,7 @@ function Card({ state, onNext }: { state: State; onNext: () => void }) {
   const hint = state.touched && state.time === 1 && !isSolved(step, state.matrix, state.placed) ? step.hint(state.matrix) : null;
   return (
     <div className={`card${state.solved ? " win" : ""}`} aria-live="polite">
-      {!state.solved && <p className="goal">{text.goal}</p>}
+      {!state.solved && <p className="goal"><Rich text={text.goal} /></p>}
       {(step.tasks.length > 1 || state.solved) && (
         <ul className="tasks">
           {step.tasks.map(({ id, isDone }) => {
@@ -72,24 +73,24 @@ function Card({ state, onNext }: { state: State; onNext: () => void }) {
       {state.solved ? (
         <>
           {step.introducesDede && <BeforeAfter matrix={step.target!} />}
+          {step.versus && <Versus matrix={step.target!} />}
           {step.kind === "pieces" && <Equation matrix={state.matrix} />}
           {text.win.map((p) => <p key={p}><Rich text={p} /></p>)}
           <button className="btn" onClick={onNext}>{fr.next}</button>
         </>
       ) : (
-        hint && <p>{fr.hints[hint](formatNumber(det(state.matrix)))}</p>
+        hint && <p><Rich text={fr.hints[hint](formatNumber(det(state.matrix)))} /></p>
       )}
     </div>
   );
 }
 
-const MIN_TILES = 6;
 const MAX_TILES = 12;
 
-/** L'aire en carreaux qui se remplissent, y compris les fractions. */
-function Tiles({ value }: { value: number }) {
+/** L'aire en carreaux qui se remplissent peu à peu pendant un mouvement. */
+function Tiles({ value, atLeast }: { value: number; atLeast: number }) {
   const area = Math.abs(value) < CONFIG.flat ? 0 : Math.abs(value);
-  const count = Math.max(MIN_TILES, Math.min(MAX_TILES, Math.ceil(area - 1e-6)));
+  const count = Math.max(atLeast, Math.min(MAX_TILES, Math.ceil(area - 1e-6)));
   const fill = value < 0 ? "var(--lav)" : "var(--sun)";
   return (
     <div className="tiles" role="img" aria-label={fr.tiles(formatNumber(area))}>
@@ -112,7 +113,13 @@ function MatrixTable({ state, dispatch, onActive }: Pick<Props, "state" | "dispa
     dispatch({ type: "nudge", steps: { [entry]: steps } });
     dispatch({ type: "settle" });
   };
-  const { kind } = STEPS[state.index]!;
+  const { kind, turns } = STEPS[state.index]!;
+  /** Seuls les nombres libres ont des boutons. */
+  const free = kind !== "pieces" && !turns;
+  const turn = (side: 1 | -1) => {
+    dispatch({ type: "turn", angle: angleOf(settled(state)) + side * QUARTER });
+    dispatch({ type: "settle" });
+  };
   const button = (entry: Entry, side: 0 | 1) => {
     const steps = side ? 1 : -1;
     // `aria-disabled` plutôt que `disabled` : le bouton garde le focus au clavier.
@@ -123,20 +130,28 @@ function MatrixTable({ state, dispatch, onActive }: Pick<Props, "state" | "dispa
     );
   };
   return (
+    <>
+    {turns && (
+      <div className="turns">
+        <button onClick={() => turn(1)}><span aria-hidden="true">↺</span> {fr.turnLeft}</button>
+        <button onClick={() => turn(-1)}>{fr.turnRight} <span aria-hidden="true">↻</span></button>
+      </div>
+    )}
     <div className="matrix" role="group" aria-label={fr.matrix}>
       <b className="c1">{fr.arrows[0]}</b>
       <b className="c2">{fr.arrows[1]}</b>
       {ENTRIES.map((entry) => (
         <div
           className="cell" key={entry}
-          onPointerEnter={() => onActive(entry)} onPointerLeave={(e: PointerEvent) => { if (e.pointerType === "mouse") onActive(null); }}
+          onPointerEnter={() => free && onActive(entry)} onPointerLeave={(e: PointerEvent) => { if (e.pointerType === "mouse") onActive(null); }}
           onFocus={() => onActive(entry)} onBlur={() => onActive(null)}
         >
-          {kind === "pieces" ? <span /> : button(entry, 0)}
-          <output className={entry === "a" || entry === "c" ? "c1" : "c2"}>{kind !== "plane" && <small>{entry} = </small>}{formatNumber(state.matrix[entry])}</output>
-          {kind !== "pieces" && button(entry, 1)}
+          {free ? button(entry, 0) : <span />}
+          <output className={entry === "a" || entry === "c" ? "c1" : "c2"}>{kind !== "plane" && <small>{entry} = </small>}{formatNumber(settled(state)[entry])}</output>
+          {free && button(entry, 1)}
         </div>
       ))}
     </div>
+    </>
   );
 }

@@ -173,6 +173,11 @@ details p { padding-bottom: 12px; }
 }
 
 /* ---------- La formule ---------- */
+.count { fill: none; stroke: #12082b8c; stroke-width: 2.5; }
+.turns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.turns button { min-height: 48px; background: var(--panel-hi); border-radius: 14px; font-weight: 800; }
+.turns button:hover { background: var(--glow); }
+.turns span { font-size: 1.4rem; }
 .cells { fill: none; stroke: #12082b38; stroke-width: 1.5; }
 .frame { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linejoin: round; }
 .piece { stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
@@ -180,10 +185,11 @@ details p { padding-bottom: 12px; }
 .sliding { transition: transform .5s var(--spring); }
 .loose { cursor: grab; touch-action: none; outline: none; filter: drop-shadow(0 .06px 0 #12082b); }
 .loose:active { cursor: grabbing; }
-.loose .piece { stroke: #fff; stroke-width: 4; }
-.loose:focus-visible .piece { stroke-width: 8; }
-.inviting .loose .piece { animation: beckon 1.25s ease-in-out 4; }
-@keyframes beckon { 50% { opacity: .55; } }
+.guided .piece { stroke: #fff; stroke-width: 5; }
+.loose:focus-visible .piece { stroke: #fff; stroke-width: 8; }
+.guide { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; animation: beckon 1.25s ease-in-out 4; }
+@keyframes beckon { 50% { opacity: .35; } }
+.whole { fill: none; stroke: var(--cream); stroke-width: 5; stroke-dasharray: 10 7; }
 .size { font: .7px var(--display); text-anchor: middle; stroke: var(--ink); stroke-width: .14; paint-order: stroke; }
 .box.stage > svg { height: 100%; }
 .box.stage:has(.morph) > svg { height: calc(100% - 64px); }
@@ -197,3 +203,5 @@ details p { padding-bottom: 12px; }
 .equation .corner { background: #d8cdf5; }
 .equation small { font: 800 .75rem var(--text); }
 .n1 { color: #a81f1f; } .n2 { color: #04544d; }
+.versus { transition: background .2s; }
+.versus.differ { background: #ffd0c9; }

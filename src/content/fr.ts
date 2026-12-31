@@ -18,8 +18,8 @@ type StepText = {
 const steps: Record<StepId, StepText> = {
   machine: {
     title: "La machine",
-    intro: "Dédé est un carré tout simple, comme un pixel. Ses deux côtés sont des flèches, et quatre nombres disent où elles vont : c'est ce tableau qu'on appelle une **matrice**. Change les nombres, et Dédé change de forme.",
-    goal: "Fais grandir et pivoter Dédé : amène chaque flèche sur l'étoile de sa couleur.",
+    intro: "Dédé est un carré tout simple, comme un pixel. Ses deux côtés sont des flèches, et quatre nombres disent où elles vont : c'est ce tableau qu'on appelle une **matrice**. Change les nombres, et Dédé change de taille.",
+    goal: "Fais grandir Dédé : amène chaque flèche sur l'étoile de sa couleur.",
     more: {
       question: "Que disent les quatre nombres ?",
       answer: [
@@ -31,14 +31,32 @@ const steps: Record<StepId, StepText> = {
     },
     stamp: "ZOUM !",
     win: [
-      "Tu viens de piloter une **matrice** ! La colonne corail, (2, 1), a envoyé un côté de Dédé 2 pas à droite et 1 vers le haut. La colonne turquoise, (−1, 2), a envoyé l'autre 1 pas à gauche et 2 vers le haut.",
-      "Résultat : Dédé a pivoté, et son unique carreau en vaut maintenant 5. D'où sort ce 5 ? C'est ce que raconte le **déterminant**.",
+      "Tu viens de piloter une **matrice** ! La flèche corail s'est allongée jusqu'à 3, la turquoise jusqu'à 2. Compte les carreaux : Dédé en couvrait 1, il en couvre maintenant **6**.",
+      "Retiens ce 6, on va le suivre partout. Pour commencer : change-t-il quand Dédé **tourne** ?",
+    ],
+  },
+  turn: {
+    title: "Un quart de tour",
+    intro: "Grandir est une chose, **s'orienter** en est une autre. Ici, Dédé est rigide : ses deux flèches tournent ensemble. Attrapes-en une, fais-le tourner, et surveille ses carreaux.",
+    goal: "Tourne Dédé d'un quart de tour, jusqu'aux étoiles.",
+    more: {
+      question: "Où voit-on la rotation dans les nombres ?",
+      answer: [
+        "La flèche corail pointait vers la droite : (3, 0). Elle pointe maintenant vers le haut : (0, 3). La turquoise pointait vers le haut : (0, 2). Elle pointe vers la gauche : (−2, 0).",
+        "Les nombres ont changé de place, et un signe moins est apparu. Le tableau dit donc à la fois combien Dédé grandit et comment il est tourné.",
+        "Entre deux quarts de tour, les nombres ne tombent pas juste. C'est ce que dit le signe **≈**, « à peu près ».",
+      ],
+    },
+    stamp: "HOP !",
+    win: [
+      "Les quatre nombres ont changé, mais Dédé couvre toujours **6** carreaux. Tourner change son **orientation**, jamais sa **taille**.",
+      "Ce sont donc deux choses distinctes, et une même matrice peut faire les deux à la fois. Ce 6 qui tient bon mérite un nom.",
     ],
   },
   area: {
     title: "L'aire",
-    intro: "Quand une matrice déforme Dédé, combien de fois devient-il plus grand ? La réponse tient en un nombre : le **déterminant**. Au départ, Dédé couvre un seul carreau.",
-    goal: "Donne à Dédé une aire de 6.",
+    intro: "Revoici Dédé bien droit, avec ses 6 carreaux. Il est 6 fois plus grand qu'au départ, et ce nombre s'appelle le **déterminant**. Une autre matrice peut-elle avoir le même ?",
+    goal: "Trouve un autre rectangle de 6 carreaux.",
     more: {
       question: "Pourquoi s'intéresser à l'aire ?",
       answer: [
@@ -48,13 +66,13 @@ const steps: Record<StepId, StepText> = {
     },
     stamp: "MIAM !",
     win: [
-      "Tu as réglé une matrice de **déterminant 6** : elle multiplie toutes les aires par 6, celle de Dédé comme celle de n'importe quel dessin.",
-      "Est-ce la seule façon d'arriver à 6 ?",
+      "Un autre rectangle, d'autres nombres, et toujours 6 carreaux. Ta matrice a un **déterminant de 6** : elle multiplie toutes les aires par 6, celle de Dédé comme celle de n'importe quel dessin.",
+      "Deux formes, un même nombre. Et si Dédé n'était même plus un rectangle ?",
     ],
   },
   shear: {
     title: "L'aire, penchée",
-    intro: "Dédé couvre 6 carreaux. Peut-il changer de forme **sans** changer d'aire ? Essaie de faire glisser la flèche turquoise de côté.",
+    intro: "Dédé couvre 6 carreaux, bien droit. Maintenant, tu peux le pencher. Peut-il changer de forme **sans** changer d'aire ? Essaie de faire glisser la flèche turquoise de côté.",
     goal: "Garde une aire de 6, sans aucun angle droit.",
     more: {
       question: "Comment peut-il pencher sans grandir ?",
@@ -103,32 +121,49 @@ const steps: Record<StepId, StepText> = {
       "Il reste un mystère : comment trouver ce nombre sans compter les carreaux ?",
     ],
   },
+  tilt: {
+    title: "Le carreau disparu",
+    intro: "Revoici Dédé et ses 6 carreaux. Pour mesurer un rectangle, on multiplie sa largeur par sa hauteur : 3 × 2 = 6. Est-ce que ce calcul marche encore quand Dédé se penche ? Surveille les deux nombres.",
+    goal: "Penche Dédé : amène chaque flèche sur son étoile.",
+    more: {
+      question: "Pencher ne changeait rien, non ?",
+      answer: [
+        "Quand une seule flèche penche, l'aire reste la même : c'est la pile de cartes de tout à l'heure. Regarde bien, la première flèche ne change rien ici non plus.",
+        "Mais quand les **deux** penchent l'une vers l'autre, elles se rapprochent, et Dédé perd de la place.",
+      ],
+    },
+    stamp: "OH ?!",
+    win: [
+      "Tu viens de prendre le calcul en défaut : 3 × 2 donne encore **6**, mais Dédé ne vaut plus que **5**.",
+      "Largeur fois hauteur ne suffit donc pas. Un carreau a disparu : allons voir où il est passé.",
+    ],
+  },
   pieces: {
     title: "La formule",
-    intro: "Jusqu'ici, tu regardais l'aire. Voici comment la **calculer**, avec les quatre nombres et rien d'autre. Dédé est enfermé dans une boîte, entouré de morceaux : on va les ranger pour que la place qu'il occupe devienne facile à mesurer.",
-    goal: "Glisse les deux triangles qui brillent dans leur case pointillée.",
+    intro: "Voici Dédé, le même, posé dans une boîte. Sa place, en jaune, vaut **5**. En rangeant les triangles, on change la forme du jaune, mais jamais son aire : rien n'est coupé, rien ne se chevauche.",
+    goal: "Suis la flèche : glisse chaque triangle dans sa case pointillée.",
     more: {
       question: "Le jaune garde-t-il vraiment la même aire ?",
       answer: [
-        "Oui. La boîte ne change pas, et les morceaux non plus : on les déplace sans les couper ni les superposer. La place qui reste a donc toujours la même aire que Dédé, même si elle change de forme.",
-        "C'est une vraie démonstration, comme celles des mathématiciens. Elle tient en un dessin.",
+        "Oui, et on peut compter. La boîte fait 4 sur 3, donc 12 carreaux. Les quatre triangles en prennent 5, et les deux coins rayés, 2. Il en reste **5** pour le jaune.",
+        "Déplacer un triangle ne change aucun de ces nombres. Le jaune vaut donc 5 du début à la fin. C'est une vraie démonstration, comme celles des mathématiciens.",
       ],
     },
     stamp: "CLAC !",
     win: [
-      "Tu viens de **démontrer** la formule ! Le jaune a gardé l'aire de Dédé, mais il se mesure maintenant sans effort : un rectangle de 3 sur 2, moins un coin de 1 sur 1.",
-      "Avec n'importe quels nombres, ça donne **a × d − b × c**. À ton tour de choisir les tiens.",
+      "Tu as retrouvé le carreau disparu ! Le jaune vaut toujours 5, et on voit pourquoi : c'est le rectangle de 3 sur 2, **moins un coin** de 1 sur 1.",
+      "Avec les lettres du tableau, ça donne **a × d − b × c**. Tu viens de démontrer la formule du déterminant.",
     ],
   },
   numbers: {
     title: "À toi de calculer",
-    intro: "Le grand rectangle multiplie les nombres d'une **diagonale** du tableau, a et d. Le coin qui manque multiplie ceux de l'autre, b et c. Change les nombres : le dessin et le calcul suivent.",
+    intro: "À toi de choisir les nombres. Le grand rectangle multiplie les nombres d'une **diagonale** du tableau, a et d. Le coin qui manque multiplie ceux de l'autre, b et c.",
     goal: "Obtiens un déterminant de 10.",
     more: {
       question: "Et avec zéro ou des nombres négatifs ?",
       answer: [
         "Si le coin est aussi grand que le rectangle, il ne reste plus rien : c'est le déterminant **zéro**, celui qui écrase tout.",
-        "La formule marche aussi avec des nombres négatifs, même si la boîte ne se dessine plus de la même façon. Dans La machine, les nombres étaient 2, −1, 1 et 2 : 2 × 2 − (−1) × 1 = 5. Voilà d'où sortaient les 5 carreaux de Dédé.",
+        "La formule marche aussi avec des nombres négatifs, même si la boîte ne se dessine plus de la même façon. Après le quart de tour, ils étaient 0, −2, 3 et 0 : 0 × 0 − (−2) × 3 = 6. Voilà pourquoi Dédé gardait ses 6 carreaux.",
         "Ici, les nombres sont limités pour que le dessin reste simple à lire.",
       ],
     },
@@ -144,6 +179,7 @@ const tasks: Record<TaskId, string> = {
   coralOnStar: "Flèche corail sur son étoile",
   turquoiseOnStar: "Flèche turquoise sur son étoile",
   areaSix: "Aire de 6",
+  otherRectangle: "Un autre rectangle",
   noRightAngle: "Aucun angle droit",
   areaZero: "Aire de 0",
   twoArrows: "Deux vraies flèches",
@@ -159,7 +195,8 @@ const hints: Record<HintId, (n: string) => string> = {
   coralDone: () => "La corail y est. À la turquoise !",
   turquoiseDone: () => "La turquoise y est. À la corail !",
   flippedEarly: () => "Oups, Dédé s'est retourné ! Ce mystère vient plus tard. Ramène-le à l'endroit.",
-  areaZero: () => "Aire 0 : Dédé est tout plat !",
+  turning: () => "Il tourne, et son aire reste 6. Vise les étoiles !",
+  sameRectangle: () => "C'est bien 6, mais c'est le rectangle de départ. Cherche-en un autre !",
   areaLow: (n) => `Aire ${n}. Plus grand !`,
   areaHigh: (n) => `Aire ${n}. Un peu moins !`,
   stillSquare: () => "C'est bien 6, mais les coins sont droits. Penche-le !",
@@ -210,9 +247,10 @@ export const fr = {
   sheet: {
     name: "Dédé",
     size: "1 de large, 1 de haut",
-    sides: (coral: string, turquoise: string) => `Côtés : ${coral} et ${turquoise}`,
     area: (n: string) => `Aire : ${n} ${n === "1" ? "carreau" : "carreaux"}`,
   },
+  turnLeft: "Vers la gauche",
+  turnRight: "Vers la droite",
   replay: "Rejoue la déformation",
   before: "Avant",
   after: "Après",
@@ -223,6 +261,8 @@ export const fr = {
     turquoise: "Triangle turquoise à ranger. Appuie sur Entrée pour le glisser dans sa case.",
   },
   tidy: { caption: "Range les morceaux", from: "Dédé", to: "Rangés", label: "Des morceaux autour de Dédé aux morceaux rangés" },
+  yellow: "Place en jaune",
+  versus: { product: "largeur × hauteur", real: "aire de Dédé", same: "=", different: "≠" },
   equation: { label: "Le calcul", rectangle: "rectangle", corner: "coin" },
   meter: { area: "Aire", signed: "Déterminant" },
   tiles: (n: string) => `${n} carreaux couverts`,

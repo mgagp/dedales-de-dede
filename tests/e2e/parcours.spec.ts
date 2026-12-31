@@ -33,17 +33,25 @@ test("R-01 à R-06 : le parcours complet, de l'accueil au mot « déterminant »
 
   await title(page, "La machine");
   await expect(page.getByText("1 de large, 1 de haut")).toBeVisible();
-  await drag(page, [1, 0], [2, 1]);
+  await drag(page, [1, 0], [3, 1]);
   await expect(page.locator(".tasks .done")).toHaveCount(1);
-  await drag(page, [0, 1], [-1, 2]);
+  await drag(page, [0, 1], [0, 2]);
   await expect(page.getByText("Tu viens de piloter une matrice")).toBeVisible();
-  await expect(page.getByText("Aire : 5 carreaux")).toBeVisible();
+  await expect(page.getByText("Aire : 6 carreaux")).toBeVisible();
+  await next(page);
+
+  await title(page, "Un quart de tour");
+  // Lâché avant la fin : Dédé se pose sur le quart de tour le plus proche.
+  await drag(page, [3, 0], [0.4, 3]);
+  await expect(page.getByTestId("aire")).toHaveText("6");
+  await expect(page.getByText("Les quatre nombres ont changé")).toBeVisible();
   await next(page);
 
   await title(page, "L'aire");
-  await drag(page, [1, 0], [3, 0]);
-  await expect(page.getByText("Aire 3. Plus grand !")).toBeVisible();
-  await drag(page, [0, 1], [0, 2]);
+  await expect(page.getByRole("button", { name: "Turquoise vers la droite" })).toHaveAttribute("aria-disabled", "true");
+  await drag(page, [3, 0], [2, 1]);
+  await expect(page.getByText("Aire 4. Plus grand !")).toBeVisible();
+  await drag(page, [0, 2], [0, 3]);
   await expect(page.getByTestId("aire")).toHaveText("6");
   await next(page);
 
@@ -53,7 +61,7 @@ test("R-01 à R-06 : le parcours complet, de l'accueil au mot « déterminant »
   await next(page);
 
   await title(page, "Zéro");
-  await drag(page, [-1, 2], [-2, -1]);
+  await drag(page, [-2, 2], [-2, -1]);
   await expect(page.getByTestId("aire")).toHaveText("0");
   await expect(page.locator(".twin")).toHaveCount(2);
   await page.getByRole("slider").fill("0");
@@ -61,15 +69,25 @@ test("R-01 à R-06 : le parcours complet, de l'accueil au mot « déterminant »
   await next(page);
 
   await title(page, "L'envers");
-  await press(page, "Turquoise vers le bas", 5);
+  await press(page, "Turquoise vers le bas", 2);
   await expect(page.getByTestId("aire")).toHaveText("−2");
   await next(page);
 
+  await title(page, "Le carreau disparu");
+  await drag(page, [3, 0], [3, 1]);
+  await expect(page.getByTestId("reelle")).toHaveText("6");
+  await drag(page, [0, 2], [1, 2]);
+  await expect(page.getByTestId("reelle")).toHaveText("5");
+  await next(page);
+
   await title(page, "La formule");
+  await expect(page.locator(".guide")).toHaveCount(1);
   await drag(page, [1.4, 2.7], [0.4, 0.7]);
   await expect(page.locator(".tasks .done")).toHaveCount(1);
   await page.getByRole("button", { name: /Triangle turquoise/ }).press("Enter");
-  await expect(page.getByText("Tu viens de démontrer la formule")).toBeVisible();
+  await expect(page.locator(".guide")).toHaveCount(0);
+  await expect(page.getByText("Tu as retrouvé le carreau disparu")).toBeVisible();
+  await expect(page.getByTestId("jaune")).toHaveText("5");
   await expect(page.getByTestId("resultat")).toHaveText("5");
   await next(page);
 
@@ -85,26 +103,30 @@ test("R-01 à R-06 : le parcours complet, de l'accueil au mot « déterminant »
 });
 
 test("R-01 : une flèche se déplace au clavier", async ({ page }) => {
-  await page.goto("./?etape=2");
+  await page.goto("./?etape=1");
   const arrow = page.getByRole("application", { name: /Flèche corail/ });
   await arrow.focus();
-  for (let i = 0; i < 10; i++) await arrow.press("ArrowRight");
-  await expect(page.getByText("Aire 4. Plus grand !")).toBeVisible();   // bornée à 4
+  for (let i = 0; i < 5; i++) await arrow.press("ArrowRight");
+  await expect(page.getByTestId("aire")).toHaveText("4");   // bornée à 4
+  await page.goto("./?etape=2");
+  await arrow.focus();
+  await arrow.press("ArrowUp");
+  await expect(page.getByText("Les quatre nombres ont changé")).toBeVisible();
 });
 
 test("D-4 : rien ne déborde, et « Continuer » se voit sans défiler", async ({ page }) => {
-  for (const step of [1, 2, 3, 4, 5, 6, 7]) {
+  for (const step of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
     await page.goto(`./?etape=${step}`);
     // Comparer à la taille demandée : un navigateur mobile élargit `innerWidth` quand la page déborde.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
   // Les deux scènes dont l'explication est la plus longue.
   await page.goto("./?etape=1");
-  await drag(page, [1, 0], [2, 1]);
-  await drag(page, [0, 1], [-1, 2]);
+  await drag(page, [1, 0], [3, 0]);
+  await drag(page, [0, 1], [0, 2]);
   await expect(page.getByRole("button", { name: "Continuer" })).toBeInViewport({ ratio: 1 });
-  await page.goto("./?etape=4");
-  await drag(page, [-1, 2], [-2, -1]);
+  await page.goto("./?etape=5");
+  await drag(page, [-2, 2], [-2, -1]);
   await expect(page.getByRole("button", { name: "Continuer" })).toBeInViewport({ ratio: 1 });
 });
 
@@ -116,8 +138,7 @@ test("R-08 : le bouton Animations change le mode, et le choix est retenu", async
   await page.getByRole("button", { name: "Entrer dans le portail" }).click();
   await page.getByRole("button", { name: "Passer" }).click();
   // Clics immédiats, pendant le glissement d'arrivée : aucun ne doit se perdre.
-  await press(page, "Corail vers la droite", 4);
-  await press(page, "Turquoise vers le haut", 2);
+  await press(page, "Vers la gauche", 1);
   await expect(page.locator(".bit")).toHaveCount(34);
 });
 
@@ -132,7 +153,7 @@ test("R-12 : on revient à l'accueil par le bouton et par le navigateur", async 
   await page.goBack();
   await expect(start).toBeVisible();
   await page.goForward();
-  await title(page, "L'aire");
+  await title(page, "Un quart de tour");
   // Ouverture directe d'une étape : aucun historique à remonter.
   await page.goto("./?etape=3");
   await page.getByRole("button", { name: "Accueil" }).click();
@@ -153,7 +174,7 @@ test("R-08 : aucune animation ne tourne sans fin", async ({ browser }) => {
 });
 
 test("R-13 : chaque scène a son complément dépliable", async ({ page }) => {
-  for (const step of [1, 2, 3, 4, 5, 6, 7]) {
+  for (const step of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
     await page.goto(`./?etape=${step}`);
     await expect(page.locator("details p").first()).toBeHidden();
     await page.locator("summary").click();
@@ -162,7 +183,7 @@ test("R-13 : chaque scène a son complément dépliable", async ({ page }) => {
 });
 
 test("R-14 : viser un nombre montre le sens du mouvement sur la flèche", async ({ page, isMobile }) => {
-  await page.goto("./?etape=2");
+  await page.goto("./?etape=1");
   const up = page.getByRole("button", { name: "Turquoise vers le haut" });
   await expect(page.locator(".cue")).toHaveCount(0);
   if (isMobile) await up.tap();
@@ -172,7 +193,7 @@ test("R-14 : viser un nombre montre le sens du mouvement sur la flèche", async 
 });
 
 test("R-16 : un triangle lâché loin de sa case revient, un simple toucher le range", async ({ page }) => {
-  await page.goto("./?etape=6");
+  await page.goto("./?etape=8");
   await drag(page, [1.4, 2.7], [3.5, 2.7]);
   await expect(page.locator(".loose")).toHaveCount(2);
   await drag(page, [1.4, 2.7], [1.4, 2.7]);

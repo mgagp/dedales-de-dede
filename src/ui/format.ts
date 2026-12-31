@@ -1,5 +1,7 @@
-/** Nombre à la française : virgule décimale, vrai signe moins, deux décimales au plus. */
+import { near } from "../engine/matrix";
+
+/** Nombre entier, avec un vrai signe moins. Entre deux entiers, pendant un mouvement : « ≈ 4 », jamais de décimales (R-19). */
 export function formatNumber(x: number): string {
-  const rounded = Math.round(x * 100) / 100;
-  return (rounded < 0 ? "−" : "") + String(Math.abs(rounded)).replace(".", ",");
+  const whole = Math.round(x);
+  return (near(x, whole) ? "" : "≈ ") + (whole < 0 ? "−" : "") + Math.abs(whole);
 }

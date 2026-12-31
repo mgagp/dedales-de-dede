@@ -12,6 +12,18 @@ export const det = (m: Matrix) => m.a * m.d - m.b * m.c;
 export const apply = (m: Matrix, [u, v]: Point): Point => [m.a * u + m.b * v, m.c * u + m.d * v];
 export const lengths = (m: Matrix): Point => [Math.hypot(m.a, m.c), Math.hypot(m.b, m.d)];
 export const isRightAngled = (m: Matrix) => near(m.a * m.b + m.c * m.d, 0);
+/** Les carreaux de 1 sur 1 se comptent-ils ? Oui dès que Dédé est un rectangle, même tourné. */
+export const isCountable = (m: Matrix) => isRightAngled(m) && det(m) > 0.5;
+
+/** Angle de la première flèche, en radians. */
+export const angleOf = (m: Matrix) => Math.atan2(m.c, m.a);
+/** Fait tourner les deux flèches d'un bloc. Aux quarts de tour, le résultat est exact. */
+export function rotate(m: Matrix, angle: number): Matrix {
+  const exact = (x: number) => (near(x, Math.round(x)) ? Math.round(x) : x);
+  const [cos, sin] = [exact(Math.cos(angle)), exact(Math.sin(angle))];
+  // `+ 0` évite le zéro négatif.
+  return { a: cos * m.a - sin * m.c + 0, b: cos * m.b - sin * m.d + 0, c: sin * m.a + cos * m.c + 0, d: sin * m.b + cos * m.d + 0 };
+}
 
 /** Chemin en ligne droite entre deux matrices, avec t de 0 à 1. */
 export function lerp(from: Matrix, to: Matrix, t: number): Matrix {

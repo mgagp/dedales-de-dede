@@ -1,6 +1,6 @@
 import { fr } from "../content/fr";
-import { det, IDENTITY, lengths, type Matrix, type Point } from "../engine/matrix";
-import { Face } from "./Dede";
+import { det, IDENTITY, type Matrix, type Point } from "../engine/matrix";
+import { Cells, Face } from "./Dede";
 import { formatNumber } from "./format";
 
 const MARGIN = 0.16;
@@ -15,6 +15,7 @@ function Figure({ matrix: m, unit }: { matrix: Matrix; unit: number }) {
   return (
     <svg viewBox={`${left} ${top} ${width} ${height}`} width={width * unit} height={height * unit} aria-hidden="true">
       <polygon points={corners.map(([x, y]) => `${x},${-y}`).join(" ")} fill="var(--sun)" stroke="var(--ink)" strokeWidth=".08" strokeLinejoin="round" />
+      <Cells matrix={m} />
       <g transform={`matrix(${m.a} ${-m.c} ${m.b} ${-m.d} 0 0)`}><Face /></g>
       <g strokeWidth=".1" strokeLinecap="round">
         <path d={`M0 0L${m.b} ${-m.d}`} stroke="var(--turq)" />
@@ -42,12 +43,11 @@ export function DedeSheet() {
 /** Dédé avant et après, à la même échelle. */
 export function BeforeAfter({ matrix }: { matrix: Matrix }) {
   const t = fr.sheet;
-  const [coral, turquoise] = lengths(matrix).map(formatNumber);
   return (
     <div className="compare">
-      <figure><Figure matrix={IDENTITY} unit={30} /><figcaption><b>{fr.before}</b>{t.sides("1", "1")}<br />{t.area("1")}</figcaption></figure>
+      <figure><Figure matrix={IDENTITY} unit={30} /><figcaption><b>{fr.before}</b>{t.area("1")}</figcaption></figure>
       <span className="big" aria-hidden="true">→</span>
-      <figure><Figure matrix={matrix} unit={30} /><figcaption><b>{fr.after}</b>{t.sides(coral!, turquoise!)}<br />{t.area(formatNumber(det(matrix)))}</figcaption></figure>
+      <figure><Figure matrix={matrix} unit={30} /><figcaption><b>{fr.after}</b>{t.area(formatNumber(det(matrix)))}</figcaption></figure>
     </div>
   );
 }

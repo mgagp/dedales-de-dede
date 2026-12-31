@@ -1,5 +1,5 @@
 import { CONFIG } from "./config";
-import { IDENTITY, lerp, twins, type Matrix, type Point } from "./matrix";
+import { angleOf, IDENTITY, lerp, rotate, twins, type Matrix, type Point } from "./matrix";
 import type { PieceId, Placed } from "./pieces";
 import { isSolved, STEPS } from "./steps";
 
@@ -29,6 +29,8 @@ export type Action =
   | { type: "move"; change: Partial<Matrix> }
   /** Ajoute des pas à la matrice actuelle (boutons et clavier). */
   | { type: "nudge"; steps: Partial<Matrix> }
+  /** Tourne Dédé d'un bloc jusqu'à cet angle, mesuré depuis le départ de l'étape. */
+  | { type: "turn"; angle: number }
   | { type: "scrub"; time: number }
   | { type: "place"; piece: PieceId }
   /** Le joueur relâche : c'est le seul moment où un défi se valide (R-05). */
@@ -36,15 +38,16 @@ export type Action =
 
 export const INITIAL: State = { screen: "home", index: 0, matrix: IDENTITY, time: 1, touched: false, placed: { coral: false, turquoise: false }, solved: false, twins: null };
 
+export const QUARTER = Math.PI / 2;
 const clamp = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x));
 /** `+ 0` évite le zéro négatif. */
-export const snap = (x: number) => clamp(Math.round(x / CONFIG.snap) * CONFIG.snap, -CONFIG.limit, CONFIG.limit) + 0;
+export const snap = (x: number) => clamp(Math.round(x), -CONFIG.limit, CONFIG.limit) + 0;
 
 /** La matrice affichée, selon la position du curseur. */
 export const shown = (s: State) => lerp(IDENTITY, s.matrix, s.time);
 
-/** Un geste pendant le glissement d'arrivée part de la matrice d'arrivée, pas d'une position intermédiaire. */
-const settled = (s: State) => (s.touched ? s.matrix : STEPS[s.index]!.start);
+/** La matrice au repos : pendant le glissement d'arrivée, c'est déjà celle d'arrivée. Les gestes et les nombres affichés partent d'elle. */
+export const settled = (s: State) => (s.touched ? s.matrix : STEPS[s.index]!.start);
 
 const open = (s: State, index: number): State => {
   const step = STEPS[index]!;
@@ -75,22 +78,28 @@ export function reduce(s: State, action: Action): State {
     case "nudge": {
       const { a = 0, b = 0, c = 0, d = 0 } = action.steps;
       const m = settled(s);
-      const by = STEPS[s.index]!.kind === "plane" ? CONFIG.snap : CONFIG.formula.snap;
-      return reduce(s, { type: "move", change: { a: m.a + a * by, b: m.b + b * by, c: m.c + c * by, d: m.d + d * by } });
+      return reduce(s, { type: "move", change: { a: m.a + a, b: m.b + b, c: m.c + c, d: m.d + d } });
     }
     case "move": {
       const m = { ...settled(s), ...action.change };
       const wanted = { a: snap(m.a), b: snap(m.b), c: snap(m.c), d: snap(m.d) };
-      const matrix = STEPS[s.index]!.allows?.(wanted) === false ? settled(s) : wanted;
+      const step = STEPS[s.index]!;
+      const straight = { a: Math.max(1, wanted.a), b: 0, c: 0, d: Math.max(1, wanted.d) };
+      const matrix = step.upright ? straight : step.allows?.(wanted) === false ? settled(s) : wanted;
       return { ...s, matrix, time: 1, touched: true, twins: null };
     }
+    case "turn":
+      return { ...s, matrix: rotate(STEPS[s.index]!.start, action.angle), time: 1, touched: true };
     case "scrub":
       return { ...s, time: clamp(action.time, 0, 1) };
     case "place":
       return { ...s, placed: { ...s.placed, [action.piece]: true }, touched: true };
     case "settle": {
       const step = STEPS[s.index]!;
-      if (!s.touched || s.time !== 1 || !isSolved(step, s.matrix, s.placed)) return s;
+      if (!s.touched || s.time !== 1) return s;
+      // Une rotation finit toujours sur un quart de tour : les nombres y sont entiers (R-19).
+      if (step.turns) s = { ...s, matrix: rotate(step.start, Math.round(angleOf(s.matrix) / QUARTER) * QUARTER) };
+      if (!isSolved(step, s.matrix, s.placed)) return s;
       const { spread, margin, reach } = CONFIG.twins;
       return { ...s, solved: true, twins: step.showTwins ? twins(s.matrix, spread, margin, reach) : null };
     }
