@@ -27,6 +27,7 @@ Les principes communs à tous les dédales sont dans la [vision](docs/vision.md#
 | D-10 | Grandir et s'orienter, en deux étapes. Marc : pour être en confiance dès le départ, il faut pouvoir compter les carrés au premier objectif. | 2026-12-30 |
 | D-11 | Dédé est adopté. C'est un explorateur mathématique, qui n'est pas limité au déterminant. Le projet reste évolutif, mais on termine d'abord ce premier dédale. | 2026-12-30 |
 | D-12 | Le projet s'appelle « Les Dédales de Dédé ». Dépôt public `mgagp/dedales-de-dede`, licence MIT. | 2026-12-30 |
+| D-13 | Mise en ligne sur GitHub Pages, avec la recette de Whack-a-Mute. Marc garde la décision de chaque fusion. | 2026-12-30 |
 
 ## 3. Parcours
 
@@ -71,7 +72,7 @@ Les principes communs à tous les dédales sont dans la [vision](docs/vision.md#
 
 ## 6. Stack et structure
 
-TypeScript, Vite, React, Motion, Vitest, Playwright, ESLint et pnpm, comme Whack-a-Mute. Graphique en SVG, sans bibliothèque. Écarts : pas de Howler tant qu'il n'y a pas de son, pas de Zod parce que les textes sont typés. GitHub Pages viendra plus tard.
+TypeScript, Vite, React, Motion, Vitest, Playwright, ESLint et pnpm, comme Whack-a-Mute. Graphique en SVG, sans bibliothèque. Écarts : pas de Howler tant qu'il n'y a pas de son, pas de Zod parce que les textes sont typés. Chaque fusion sur `main` met le site en ligne sur GitHub Pages, si la vérification complète passe.
 
 - `src/engine/` : pur, sans React ni navigateur. `matrix.ts` (calcul), `pieces.ts` (preuve par découpage), `steps.ts` (défis et indices), `state.ts` (déroulement), `config.ts` (réglages).
 - `src/content/fr.ts` : tous les textes.
