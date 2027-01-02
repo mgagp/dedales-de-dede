@@ -1,16 +1,16 @@
-# Les Dédales de Dédé
+# Dédé
 
-[![Explorer](https://img.shields.io/badge/explorer-en%20ligne-7B4DFF)](https://mgagp.github.io/dedales-de-dede/)
-[![Mise en ligne](https://github.com/mgagp/dedales-de-dede/actions/workflows/pages.yml/badge.svg)](https://github.com/mgagp/dedales-de-dede/actions/workflows/pages.yml)
+[![Explorer](https://img.shields.io/badge/explorer-en%20ligne-7B4DFF)](https://mgagp.github.io/dede/)
+[![Mise en ligne](https://github.com/mgagp/dede/actions/workflows/pages.yml/badge.svg)](https://github.com/mgagp/dede/actions/workflows/pages.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 Dédé est un petit carré curieux. Il explore les mathématiques, et on le suit **avec les mains** : on attrape, on déforme, on devine, on réussit un petit défi. La formule vient après, quand on sait déjà ce qu'elle raconte.
 
 Ce n'est ni un cours ni un jeu d'exercices. C'est un outil pour bâtir une **intuition**, pour les adultes curieux qui ont un peu oublié leurs maths.
 
-**Explorer :** https://mgagp.github.io/dedales-de-dede/
+**Explorer :** https://mgagp.github.io/dede/
 
-## Le premier dédale : Dédé et le nombre caché
+## Le premier parcours : Dédé et le nombre caché
 
 Une matrice, c'est quatre nombres. Un seul autre nombre résume ce qu'elle fait au plan : son **déterminant**. En cinq scènes, on le voit grandir, tenir bon quand Dédé tourne, tomber à zéro et changer de signe, puis on démontre sa formule en rangeant deux triangles.
 
@@ -28,7 +28,7 @@ Pas de compte, pas de score, pas de chronomètre, aucune donnée recueillie.
 ## Pour en savoir plus
 
 - [Vision](docs/vision.md) : l'intention, les principes et les évolutions possibles.
-- [Spécification](SPEC.md) : le premier dédale en détail, ses exigences et ses décisions.
+- [Spécification](SPEC.md) : le premier parcours en détail, ses exigences et ses décisions.
 - [Maquette](design/maquette-v1.html) : la référence visuelle.
 
 ## Développement
