@@ -1,6 +1,6 @@
 # Vision
 
-> Où va le projet, et pourquoi. Le détail du premier dédale est dans la [spécification](../SPEC.md).
+> Où va le projet, et pourquoi. Le détail du premier parcours est dans la [spécification](../SPEC.md).
 
 ## Intention
 
@@ -12,13 +12,13 @@ Le projet est aussi un laboratoire personnel, qui réunit l'apprentissage des ma
 
 ## Vocabulaire
 
-- **Dédale** : un parcours complet autour d'une idée. Le premier s'appelle « Dédé et le nombre caché ».
-- **Scène** : un chapitre du dédale. Une idée par scène.
+- **Parcours** : une aventure complète autour d'une idée. Le premier s'appelle « Dédé et le nombre caché ».
+- **Scène** : un chapitre du parcours. Une idée par scène.
 - **Étape** : un écran, avec un geste et un défi.
 
 ## Principes
 
-Ils viennent des parties jouées et corrigées, pas d'une théorie. Ils valent pour tout nouveau dédale.
+Ils viennent des parties jouées et corrigées, pas d'une théorie. Ils valent pour tout nouveau parcours.
 
 1. **La main avant la formule.** Chaque idée est d'abord un geste.
 2. **On peut toujours vérifier de ses yeux.** Le premier défi se confirme en comptant des carreaux. La confiance vient de là, et permet ensuite de croire ce qui ne se compte plus.
@@ -32,13 +32,13 @@ Ils viennent des parties jouées et corrigées, pas d'une théorie. Ils valent p
 
 ## Cap actuel
 
-Finir **un seul** dédale, celui du déterminant. C'est lui qui dira si la formule fonctionne.
+Finir **un seul** parcours, celui du déterminant. C'est lui qui dira si la formule fonctionne.
 
 ## Évolutions possibles
 
 Des aspirations, pas des promesses. Rien ici n'est planifié, et chacune attend qu'un vrai besoin la réclame.
 
-### D'autres dédales
+### D'autres parcours
 
 L'algèbre linéaire et la géométrie vectorielle du cégep sont un bon réservoir. C'est la matière du cours [201-105, devenu 201-NYC puis 201-SN4](https://www.concordia.ca/fr/admission/etudiants-libres/actuels-nouvellement/equivalences-cegep.html). Il ne s'agit pas de refaire le cours, mais d'en revivre les moments où l'intuition change tout.
 
@@ -57,24 +57,24 @@ La cryptographie est une destination qui motive, pas un point de départ. Elle a
 
 ### Un portail à plusieurs entrées
 
-Avec un deuxième dédale, l'accueil devient un choix de parcours. Le portail d'aujourd'hui en est déjà l'image.
+Avec un deuxième parcours, l'accueil permet de choisir. Le portail d'aujourd'hui en est déjà l'image.
 
 ### Une progression retenue
 
 Trois paliers, du plus simple au plus lourd. On ne monte que si le précédent ne suffit plus.
 
 1. **Aujourd'hui :** rien n'est retenu, sauf le choix des animations.
-2. **Dans le navigateur :** les dédales terminés restent sur l'appareil, sans compte ni serveur.
+2. **Dans le navigateur :** les parcours terminés restent sur l'appareil, sans compte ni serveur.
 3. **Avec un compte :** une base de données et une connexion, pour retrouver son parcours partout. Ce palier change la nature du projet : protection des renseignements personnels, sécurité, hébergement et entretien. Il demande une décision à part.
 
 ### Aussi
 
-Une version anglaise, du son, un atelier libre par dédale.
+Une version anglaise, du son, un atelier libre par parcours.
 
 ## Ce qu'on ne fait pas maintenant
 
 - Pas de portail, de compte ni de base de données.
-- Pas de structure générale pour plusieurs dédales : le deuxième montrera ce qu'ils ont vraiment en commun.
+- Pas de structure générale pour plusieurs parcours : le deuxième montrera ce qu'ils ont vraiment en commun.
 - Pas de notes, de classement ni de chronomètre.
 - Pas de manuel ni de cours complet.
 

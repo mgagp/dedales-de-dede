@@ -1,6 +1,6 @@
 # Dédé et le nombre caché : spécification
 
-> Premier dédale du projet. L'intention générale et les évolutions possibles sont dans la [vision](docs/vision.md).
+> Premier parcours du projet. L'intention générale et les évolutions possibles sont dans la [vision](docs/vision.md).
 
 > **Version** 0.9 · **Date** 2026-12-30 · **Auteur** Marc
 > En cas de doute sur l'intention, le texte d'origine fait foi (`verbatim/`, local seulement).
@@ -9,7 +9,7 @@
 
 Faire vivre la magie du déterminant à un **adulte curieux qui a un peu oublié ses maths**. Il touche, il devine, il réussit un petit défi, et il sait à chaque scène ce qu'il fait et pourquoi. Le mot « déterminant » est annoncé dès l'accueil, la formule attend.
 
-Les principes communs à tous les dédales sont dans la [vision](docs/vision.md#principes).
+Les principes communs à tous les parcours sont dans la [vision](docs/vision.md#principes).
 
 ## 2. Décisions
 
@@ -25,8 +25,8 @@ Les principes communs à tous les dédales sont dans la [vision](docs/vision.md#
 | D-8 | Premiers retours de Marc : le visuel est bon, il manquait le **sens**. Chaque scène dit où on est, pourquoi, et ce qu'on vient d'accomplir. Le déterminant est nommé dès l'accueil. | 2026-12-28 |
 | D-9 | Nombres entiers seulement. Marc : un calcul avec des fractions est « à proscrire », les chiffres doivent s'enlever du chemin. | 2026-12-30 |
 | D-10 | Grandir et s'orienter, en deux étapes. Marc : pour être en confiance dès le départ, il faut pouvoir compter les carrés au premier objectif. | 2026-12-30 |
-| D-11 | Dédé est adopté. C'est un explorateur mathématique, qui n'est pas limité au déterminant. Le projet reste évolutif, mais on termine d'abord ce premier dédale. | 2026-12-30 |
-| D-12 | Le projet s'appelle « Les Dédales de Dédé ». Dépôt public `mgagp/dedales-de-dede`, licence MIT. | 2026-12-30 |
+| D-11 | Dédé est adopté. C'est un explorateur mathématique, qui n'est pas limité au déterminant. Le projet reste évolutif, mais on termine d'abord ce premier parcours. | 2026-12-30 |
+| D-12 | Le projet s'appelle simplement « Dédé ». Dépôt public `mgagp/dede`, licence MIT. Le premier nom, « Les Dédales de Dédé », était trop compliqué. | 2027-01-02 |
 | D-13 | Mise en ligne sur GitHub Pages, avec la recette de Whack-a-Mute. Marc garde la décision de chaque fusion. | 2026-12-30 |
 
 ## 3. Parcours
